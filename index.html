@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Duolingo-style drills for CPG finance: unit economics, working capital, the capital stack, cap tables and CEO equity.">
+<title>Waterfall Drills</title>
+<meta property="og:title" content="Waterfall Drills: CPG finance, five minutes at a time">
+<meta property="og:description" content="Free bite-size drills on the numbers behind consumer brands: the P&L waterfall, gross margin, working capital, cap tables and equity.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;-webkit-text-size-adjust:100%}
+img{max-width:100%}
+[hidden]{display:none!important}
+
+/* Layout: single mobile column; sticky stat bar, a zigzag lesson path per unit, full-screen lesson player with a bottom feedback sheet. */
+:root{
+  --bg:#F3F6F4;--surface:#FFFFFF;--ink:#14231E;--muted:#5B6B65;--line:#D6DED9;
+  --brand:#0F6B4F;--brand-ink:#FFFFFF;--brand-soft:#DCEEE6;--accent:#E8B321;--accent-ink:#2A2000;
+  --good:#1F8F4E;--good-bg:#E3F5EA;--bad:#C0392B;--bad-bg:#FBE7E3;--locked:#CBD4D0;--shadow:#B9C6C0;
+  --display:"Bricolage Grotesque","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1513;--surface:#17211E;--ink:#E6EEEA;--muted:#93A39C;--line:#283531;
+  --brand:#34B489;--brand-ink:#06120E;--brand-soft:#173329;--accent:#F2C64B;--accent-ink:#2A2000;
+  --good:#4CC985;--good-bg:#12301F;--bad:#F07563;--bad-bg:#3A1915;--locked:#2E3A36;--shadow:#08100D;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1513;--surface:#17211E;--ink:#E6EEEA;--muted:#93A39C;--line:#283531;
+  --brand:#34B489;--brand-ink:#06120E;--brand-soft:#173329;--accent:#F2C64B;--accent-ink:#2A2000;
+  --good:#4CC985;--good-bg:#12301F;--bad:#F07563;--bad-bg:#3A1915;--locked:#2E3A36;--shadow:#08100D;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+
+/* stat bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding-block:12px;border-bottom:1px solid var(--line)}
+.brandmark{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.01em;margin-right:auto}
+.stat{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.stat svg{width:20px;height:20px}
+.stat.streak{color:#E07A1F}.stat.xp{color:var(--accent)}
+.stat.xp span,.stat.streak span{color:var(--ink)}
+
+/* hero */
+.hero{padding-block:24px 8px;display:grid;gap:14px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,7vw,38px);line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.hero p{margin:0;color:var(--muted);max-width:60ch}
+.levelrow{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.lvlbar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.lvlbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.speedcard{display:flex;align-items:center;gap:14px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;width:100%}
+.speedcard:hover{border-color:var(--accent)}
+.speedcard .ic{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.speedcard b{display:block;font-family:var(--display);font-size:17px}
+.speedcard small{color:var(--muted)}
+
+/* path */
+.unit{margin-top:28px}
+.unithead{background:var(--brand);color:var(--brand-ink);border-radius:16px;padding:14px 16px;display:grid;gap:2px}
+.unithead .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.85;font-weight:600}
+.unithead h2{font-family:var(--display);font-weight:800;font-size:21px;margin:0;line-height:1.15}
+.unithead .score{font-size:13px;opacity:.9}
+.path{display:grid;gap:14px;padding-block:20px 4px}
+.node{display:flex;align-items:center;gap:14px;width:fit-content;background:none;border:0;padding:0;text-align:left}
+.node:nth-child(4n+2){margin-left:18%}.node:nth-child(4n+3){margin-left:34%}.node:nth-child(4n+4){margin-left:18%}
+.disc{width:64px;height:60px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--brand);color:var(--brand-ink);box-shadow:0 6px 0 var(--shadow);transition:transform .08s}
+.node:active .disc{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+.node.done .disc{background:var(--accent);color:var(--accent-ink)}
+.node.locked .disc{background:var(--locked);color:var(--muted);box-shadow:0 6px 0 var(--line)}
+.node.locked{cursor:not-allowed}
+.node.next .disc{outline:4px solid var(--brand-soft);outline-offset:3px}
+.disc svg{width:26px;height:26px}
+.nlabel b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.nlabel small{color:var(--muted);font-size:13px}
+
+/* lesson player */
+.player{min-height:100%;display:flex;flex-direction:column;gap:18px;padding-block:14px 180px}
+.ptop{display:flex;align-items:center;gap:12px}
+.xbtn{background:none;border:0;padding:6px;color:var(--muted)}
+.xbtn svg{width:22px;height:22px;display:block}
+.prog{flex:1;height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .35s}
+.hearts{display:flex;gap:2px;color:var(--bad)}
+.hearts svg{width:20px;height:20px}
+.hearts .lost{color:var(--locked)}
+.timer{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--brand)}
+.qtext{font-family:var(--display);font-weight:600;font-size:22px;line-height:1.25;margin:0;text-wrap:balance}
+.learn{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px}
+.learn h3{font-family:var(--display);font-weight:800;font-size:22px;margin:0;line-height:1.2}
+.learn p{margin:0;max-width:62ch}
+.learn ul,.learn ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.ledger{font-family:var(--mono);font-size:14px;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.ledger td{padding:5px 0;border-bottom:1px dashed var(--line)}
+.ledger td:last-child{text-align:right}
+.ledger tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
+.tip{background:var(--brand-soft);border-radius:12px;padding:10px 12px;font-size:14px}
+.viz{margin:0;display:grid;gap:8px;background:var(--bg);border-radius:12px;padding:12px}
+.vizhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:600}
+.tens{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cell{height:38px;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sw.you{background:var(--brand)}.sw.ret{background:var(--accent)}
+.srow{display:grid;gap:4px}
+.slabel{display:flex;justify-content:space-between;font-family:var(--mono);font-size:13px}
+.okc{color:var(--good);font-weight:700}.noc{color:var(--bad);font-weight:700}
+.sbar{display:flex;height:34px;border-radius:8px;overflow:hidden;font-family:var(--mono);font-size:12.5px;font-weight:700}
+.sbar span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.sbar .you{background:var(--brand);color:var(--brand-ink)}
+.sbar .ret{background:var(--accent);color:var(--accent-ink);justify-content:flex-end}
+.gmbar{position:relative}
+.sbar .cogs{background:var(--line);color:var(--ink)}
+.sw.cg{background:var(--line)}
+.ticks{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--surface) calc(10% - 2px) 10%)}
+.btnrow{display:flex;gap:10px}
+.btnrow .cta{flex:1}
+.back{border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);border-radius:14px;padding:12px 18px;font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.notesbtn{display:flex;align-items:center;gap:5px;background:var(--brand-soft);color:var(--brand);border:0;border-radius:99px;padding:6px 10px;font-size:13px;font-weight:700}
+.notesbtn svg{width:16px;height:16px}
+.review{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.review .wrap{display:grid;gap:14px;padding-block:14px 40px}
+.revhead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(--bg);padding-block:8px;z-index:1}
+.revhead h2{font-family:var(--display);font-weight:800;font-size:22px;margin:0}
+.report{display:grid;gap:16px;padding-block:8px 160px}
+.report h3{font-family:var(--display);font-weight:800;font-size:22px;margin:0}
+.rgroup{display:grid;gap:8px}
+.rhead{display:flex;align-items:center;gap:8px;font-size:15px}
+.rdot{width:10px;height:10px;border-radius:50%}
+.rgroup.miss .rdot{background:var(--bad)}.rgroup.hint .rdot{background:var(--accent)}.rgroup.first .rdot{background:var(--good)}
+.rcount{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.rlead{margin:0;font-size:13.5px;color:var(--muted)}
+.ritem{background:var(--surface);border:2px solid var(--line);border-radius:12px}
+.rgroup.miss .ritem{border-color:var(--bad)}
+.ritem summary{cursor:pointer;padding:11px 14px;font-weight:600;font-size:15px;line-height:1.35}
+.rbody{padding:0 14px 12px;display:grid;gap:6px;font-size:14.5px}
+.rbody p{margin:0}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:13px 14px;font-size:16px;line-height:1.35}
+.opt:hover{border-color:var(--brand)}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.numrow{display:flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:6px 14px;font-family:var(--mono);font-size:24px;font-weight:700}
+.numrow:focus-within{border-color:var(--brand)}
+.numrow input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;padding:8px 0;outline:none}
+.numrow .unitlbl{color:var(--muted)}
+.hint{font-size:13px;color:var(--muted)}
+
+/* footer & sheet */
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--line);padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));padding-top:14px}
+.foot.ok{background:var(--good-bg);border-color:var(--good)}
+.foot.no{background:var(--bad-bg);border-color:var(--bad)}
+.footin{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:12px}
+.verdict{font-family:var(--display);font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px}
+.foot.ok .verdict{color:var(--good)}.foot.no .verdict{color:var(--bad)}
+.why{font-size:14.5px;line-height:1.45;max-height:30vh;overflow:auto}
+.cta{width:100%;border:0;border-radius:14px;padding:15px;font-weight:700;font-size:16px;letter-spacing:.04em;text-transform:uppercase;background:var(--brand);color:var(--brand-ink);box-shadow:0 4px 0 var(--shadow)}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+.cta[disabled]{background:var(--locked);color:var(--muted);box-shadow:none;cursor:not-allowed}
+.foot.ok .cta{background:var(--good);color:#fff}
+.foot.no .cta{background:var(--bad);color:#fff}
+.ghost{background:none;border:0;color:var(--muted);font-weight:600;padding:6px}
+
+/* results */
+.result{display:grid;gap:18px;justify-items:center;text-align:center;padding-block:48px 24px}
+.result h2{font-family:var(--display);font-weight:800;font-size:32px;margin:0;line-height:1.1}
+.result p{margin:0;color:var(--muted);max-width:44ch}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.tile{border:2px solid var(--line);border-radius:14px;padding:12px 6px;background:var(--surface)}
+.tile b{display:block;font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums}
+.tile small{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.badge{width:96px;height:96px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.badge.fail{background:var(--bad-bg);color:var(--bad)}
+.badge svg{width:48px;height:48px}
+.credit{margin-top:40px;display:grid;gap:6px;justify-items:center;text-align:center;font-size:13px;color:var(--muted)}
+.credit p{margin:0;max-width:52ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.badge{animation:pop .35s ease-out both}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const ICON={
+  flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-.5-6 1-9z"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  wf:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="3" width="4" height="18" rx="1"/><rect x="7" y="7" width="4" height="7" rx="1" opacity=".7"/><rect x="12" y="12" width="4" height="5" rx="1" opacity=".7"/><rect x="18" y="16" width="4" height="5" rx="1"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg>',
+  timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>'
+};
+
+/* ---------- VISUALS ---------- */
+const money=n=>'$'+n.toFixed(2);
+function tensViz(shelf,retailPct){
+  const r=retailPct/10,ten=shelf/10;let cells='';
+  for(let i=0;i<10;i++){const f=Math.min(1,Math.max(0,i+1-(10-r)));const youPct=(1-f)*100;
+    cells+=`<span class="cell" style="background:linear-gradient(90deg,var(--brand) ${youPct}%,var(--accent) ${youPct}%)"></span>`}
+  const you=shelf*(100-retailPct)/100;
+  return `<figure class="viz" aria-label="Shelf ${money(shelf)} split into ten blocks of ${money(ten)}: you get ${money(you)}, retailer keeps ${money(shelf-you)}">
+   <div class="vizhead"><span>Shelf ${money(shelf)}</span><span>each block = 10% = ${money(ten)}</span></div>
+   <div class="tens">${cells}</div>
+   <div class="legend"><span><i class="sw you"></i>You get ${10-r} tens = <b>${money(you)}</b></span><span><i class="sw ret"></i>Retailer keeps ${r} tens = <b>${money(shelf-you)}</b></span></div></figure>`}
+function splitViz(){
+  const row=(label,you,ok)=>{const pct=you/4*100;return `<div class="srow"><div class="slabel"><span>${label}</span><span class="${ok?'okc':'noc'}">${ok?'Right':'Wrong'}</span></div>
+   <div class="sbar"><span class="you" style="width:${pct}%">${money(you)}</span><span class="ret" style="width:${100-pct}%">${money(4-you)} · ${Math.round(100-pct)}%</span></div></div>`};
+  return `<figure class="viz" aria-label="On a $4.00 shelf, times 0.65 gives you $2.60 and the retailer $1.40, 35%. Dividing by 1.35 gives you $2.96 and the retailer $1.04, only 26%.">
+   <div class="vizhead"><span>Shelf $4.00, retailer wants 35%</span></div>
+   ${row('$4.00 × 0.65',2.6,true)}${row('$4.00 ÷ 1.35',2.96,false)}
+   <div class="legend"><span><i class="sw you"></i>Retailer pays you</span><span><i class="sw ret"></i>Retailer's margin</span></div></figure>`}
+
+function gmViz(net,cogs,title){
+  const gm=net-cogs,pct=gm/net*100;
+  return `<figure class="viz" aria-label="Net revenue ${money(net)}: COGS ${money(cogs)}, gross margin ${money(gm)}, which is ${Math.round(pct)}% of net revenue">
+   <div class="vizhead"><span>${title||'Net revenue '+money(net)+' = 100%'}</span><span>each tick = 10% = ${money(net/10)}</span></div>
+   <div class="sbar gmbar"><span class="cogs" style="width:${100-pct}%">COGS ${money(cogs)}</span><span class="you" style="width:${pct}%">${money(gm)}</span><i class="ticks"></i></div>
+   <div class="legend"><span><i class="sw cg"></i>COGS</span><span><i class="sw you"></i>Gross margin = <b>${Math.round(pct)}%</b> of net</span></div></figure>`}
+
+/* ---------- GENERATORS (new numbers every run) ---------- */
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+const r1=n=>Math.round(n*10)/10, r2=n=>Math.round(n*100)/100;
+const G=gen=>({gen});
+const mM=n=>'$'+String(r2(n))+'M';
+function numQ(q,a,why,hint,o={}){return{t:'num',q,a,why,hint,pre:o.pre??'$',suf:o.suf??'',tol:o.tol??0.006}}
+function mcQ(q,correct,distractors,why,hint,filler){
+  const opts=[correct];distractors.forEach(d=>{if(!opts.includes(d))opts.push(d)});
+  let k=1;while(opts.length<4&&filler){const f=filler(k++);if(!opts.includes(f))opts.push(f)}
+  return{t:'mc',q,opts:opts.slice(0,4),a:0,why,hint}}
+function shuffleMC(it){if(it.t!=='mc')return it;const idx=it.opts.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  return{...it,opts:idx.map(i=>it.opts[i]),a:idx.indexOf(it.a)}}
+function rmQ(used,m){
+  let sh;const shelves=[4,5,6,7,8,9,10,11,12,14,15,16,18,20];
+  do{sh=pk(shelves)}while(used.has(sh)||sh*10===100-m);used.add(sh);
+  const ten=sh/10,keep=(100-m)/10,off=r2(sh*m/100),a=r2(sh-off),half=m%10===5;
+  return numQ(`Shelf ${money(sh)}. Retailer wants ${m}%. What does the retailer pay?`,a,
+    half?`A ten is ${money(ten)}. ${m/10} tens = ${money(off)} off. ${money(sh)} − ${money(off)} = ${money(a)}.`:`You keep ${keep} tens. ${money(ten)} × ${keep} = ${money(a)}.`,
+    half?`Each ten is ${money(ten)}. Take ${Math.floor(m/10)} tens, then half a ten more, off the top.`:`Find 10% of ${money(sh)}, then count the ${keep} tens you keep.`)}
+function trapQ(used){
+  let sh;do{sh=pk([4,6,8,10,12,16])}while(used.has(sh));used.add(sh);
+  const c=r2(sh*.65);
+  return mcQ(`Shelf ${money(sh)}, retailer margin 35%. Which is right?`,`${money(c)} (${sh} × 0.65)`,
+    [`${money(r2(sh/1.35))} (${sh} ÷ 1.35)`,`${money(r2(sh*.85))} (${sh} − 15%)`,`${money(r2(sh*.7))} (${sh} × 0.70)`],
+    `Margin is on the selling price, so multiply by what you keep: ${sh} × 0.65 = ${money(c)}. Dividing by 1.35 is markup math, the most common mistake in these meetings.`,
+    `Margin is a share of the selling price. Look for the option that keeps 65% of ${money(sh)} rather than dividing.`)}
+const elas=x=>(x<0?'−':'+')+String(r2(Math.abs(x)));
+
+/* ---------- CONTENT ---------- */
+const L=(title,body)=>({t:'learn',title,body});
+const MC=(q,opts,a,why)=>({t:'mc',q,opts,a,why});
+const N=(q,a,why,o={})=>({t:'num',q,a,why,pre:o.pre??'$',suf:o.suf??'',tol:o.tol??0.006});
+
+const UNITS=[
+{id:'u1',name:'Unit economics',score:'Shelf price to contribution',lessons:[
+ {id:'u1l1',name:'The waterfall',sub:'Shelf price to contribution',items:[
+  L('Walk it forward, in order',`<p>Investors value you on <b>net revenue</b>, not shelf price. Every pitch is tested on this chain:</p>
+   <table class="ledger"><tr><td>Shelf price</td><td>consumer pays</td></tr><tr><td>− Retailer margin</td><td>= price to retailer</td></tr><tr><td>− Distributor margin</td><td>= your gross price</td></tr><tr><td>− Trade spend</td><td>= net revenue</td></tr><tr><td>− COGS</td><td>= gross margin</td></tr><tr class="tot"><td>− Freight</td><td>= contribution</td></tr></table>
+   <div class="tip">The habit that matters: say the inputs back, then walk forward. Never backsolve.</div>`),
+  MC('Which number do investors value a CPG brand on?',['Retail sales','Gross sales','Net revenue','Shelf price × units'],2,'Net revenue is what you actually keep after trade spend and deductions. Quoting retail dollars is a tell you don\'t know the difference.'),
+  MC('What comes right after net revenue in the waterfall?',['Trade spend','COGS','Freight','Distributor margin'],1,'Net revenue minus COGS gives gross margin. Trade spend sits above net revenue; freight comes after gross margin.'),
+  MC('Roughly what gross margin on net revenue does a healthy CPG brand run?',['10 to 15%','20 to 25%','35 to 45%','60 to 70%'],2,'35 to 45% on net revenue is a healthy range. A brand at 16% is in trouble.'),
+  MC('A founder pitches "50% gross margin." Your first question?',['What\'s your velocity per store?','What\'s that margin after trade spend?','How big is the category?','Who is your co-man?'],1,'50% at list price can be 25% once trade, slotting and promos are netted out. Always ask what it looks like on net revenue.')
+ ]},
+ {id:'u1l2',name:'Retailer margin, fast',sub:'The three-and-a-half-tens move',setup:()=>({used:new Set()}),items:[
+  L('Margin is on the selling price',`<p>If the retailer wants a 35% margin, they keep 35¢ of every shelf dollar. So they pay you the other 65¢: <b>shelf × 0.65</b>.</p>
+   ${splitViz()}
+   <p>Don't divide by 1.35. That's markup math: it pays you too much and leaves the retailer only 26%, so the buyer will push back.</p>
+   <p>Same $4.00 shelf, seen as tens. Each ten is $0.40. Take three and a half off the top: $1.20 + $0.20 = $1.40 off, so the retailer pays <b>$2.60</b>.</p>
+   ${tensViz(4,35)}`),
+  L('Round margins: count tens',`<p>Find 10% of shelf, then multiply by the tens you keep.</p>
+   ${tensViz(6,30)}
+   <p>$6.00 at 30%: each ten is $0.60. You keep 7 of them: $0.60 × 7 = <b>$4.20</b>.</p>`),
+  L('35%: three and a half tens off',`<p>Take three and a half tens off the top.</p>
+   ${tensViz(9,35)}
+   <p>$9.00: each ten is $0.90. 3.5 tens = $3.15 off, so the retailer pays <b>$5.85</b>.</p>
+   <div class="tip">Sanity check: cents you keep × shelf. 65¢ × $10 = $6.50.</div>`),
+  G(p=>rmQ(p.used,35)),
+  G(p=>rmQ(p.used,30)),
+  G(p=>trapQ(p.used)),
+  G(p=>rmQ(p.used,35)),
+  G(p=>rmQ(p.used,35)),
+  G(p=>rmQ(p.used,40))
+ ]},
+ {id:'u1l3',name:'Full waterfall run',sub:'The test investors give you',setup:()=>{let o;do{
+   const shelf=pk([4,5,6,8,10,12]),ret=pk([35,40]),dist=pk([20,25]),tr=pk([10,15,20]),fr=pk([0.10,0.12,0.15,0.20]);
+   const rp=r2(shelf*(100-ret)/100),dp=r2(rp*(100-dist)/100),td=r2(dp*tr/100),net=r2(dp-td);
+   const cogs=r2(Math.round(net*pk([0.5,0.55,0.6,0.65])*20)/20),gm=r2(net-cogs),gmp=Math.round(gm/net*100),con=r2(gm-fr);
+   o={shelf,ret,dist,tr,fr,rp,dp,td,net,cogs,gm,gmp,con}}while(o.con<=0.05);return o},items:[
+  G(p=>L('Your case',`<table class="ledger"><tr><td>Shelf price</td><td>${money(p.shelf)}</td></tr><tr><td>Retailer margin</td><td>${p.ret}%</td></tr><tr><td>Distributor margin</td><td>${p.dist}%</td></tr><tr><td>Off-invoice trade</td><td>${p.tr}% of your price</td></tr><tr><td>COGS</td><td>${money(p.cogs)}</td></tr><tr><td>Freight</td><td>${money(p.fr)}</td></tr></table><div class="tip">New numbers every run. Say these back out loud before each step.</div>`)),
+  G(p=>numQ('Step 1. What does the retailer pay?',p.rp,`Retailer keeps ${p.ret}%, you keep ${100-p.ret}%: ${money(p.shelf)} × ${(100-p.ret)/100} = ${money(p.rp)}.`,`Each ten of ${money(p.shelf)} is ${money(p.shelf/10)}. You keep ${(100-p.ret)/10} of them.`)),
+  G(p=>numQ('Step 2. What do you sell to the distributor at?',p.dp,`Distributor keeps ${p.dist}%: ${money(p.rp)} − ${money(r2(p.rp-p.dp))} = ${money(p.dp)}.`,`${p.dist===20?'20% is one fifth':'25% is one quarter'} of ${money(p.rp)}. Take it off.`)),
+  G(p=>numQ(`Step 3. Net revenue after ${p.tr}% off-invoice?`,p.net,`${p.tr}% of ${money(p.dp)} is ${money(p.td)}. ${money(p.dp)} − ${money(p.td)} = ${money(p.net)}.`,`Find ${p.tr}% of ${money(p.dp)}: start with 10%${p.tr===15?', then add half of that':p.tr===20?', then double it':''}. Subtract it.`)),
+  G(p=>mcQ('Step 4. Gross margin as a % of net revenue?',`about ${p.gmp}%`,[`about ${Math.round(p.gm/p.shelf*100)}%`,`about ${Math.round(p.gm/p.dp*100)}%`,`about ${Math.round(p.cogs/p.net*100)}%`],`${money(p.net)} − ${money(p.cogs)} = ${money(p.gm)}. ${money(p.gm)} ÷ ${money(p.net)} ≈ ${p.gmp}%.`,'Net revenue minus COGS gives gross margin dollars. Divide by net revenue, not shelf.',k=>`about ${p.gmp+7*k}%`)),
+  G(p=>numQ('Step 5. Contribution per unit?',p.con,`${money(p.gm)} gross margin − ${money(p.fr)} freight = ${money(p.con)}.`,'Start from gross margin dollars and subtract per-unit freight.'))
+ ]},
+ {id:'u1l6',name:'Gross margin %',sub:'Always divide by net revenue',setup:()=>{
+   const pair=(nets,gs)=>{const net=pk(nets),g=pk(gs),cogs=r2(net*(100-g)/100);return{net,g,cogs,gm:r2(net-cogs)}};
+   const A=pair([2.00,2.50,3.00,5.00],[40,50,60]);let B;do{B=pair([4.00,6.00,8.00],[30,35,45,55])}while(B.g===A.g);
+   const T=pair([1.50,2.00,2.50,3.00],[30,40,60]);T.shelf=pk([4,5,6,8].filter(x=>x>=T.net*2));
+   const en=pk([1.40,1.60,1.80,2.20,2.40]),ec=r2(Math.round(en*pk([0.52,0.56,0.6,0.64])*20)/20);
+   return{A,B,T,E:{net:en,cogs:ec,gm:r2(en-ec),pct:Math.round((en-ec)/en*100)}}},items:[
+  L('Two steps, one denominator',`<p><b>Step 1:</b> gross margin $ = net revenue − COGS.</p><p><b>Step 2:</b> gross margin % = gross margin $ ÷ <b>net revenue</b>. Never shelf, never list price.</p>
+   ${gmViz(2.04,1.20)}
+   <p>From the waterfall run: $2.04 − $1.20 = $0.84. Then $0.84 ÷ $2.04 ≈ <b>41%</b>.</p>`),
+  L('Estimate it in your head',`<p>Find 10% of net revenue, then count how many tens fit in your gross margin dollars.</p>
+   ${gmViz(3.00,1.80)}
+   <p>Net $3.00, COGS $1.80. A ten is $0.30. Gross margin is $1.20, and four tens make $1.20, so <b>40%</b>.</p>
+   <div class="tip">Investors ask "what's your gross margin?" in the first five minutes. They mean on net revenue.</div>`),
+  {...MC('Gross margin % is gross margin $ divided by…',['Shelf price','Net revenue','COGS','List price to retailer'],1,'Net revenue is what you actually keep after retailer, distributor and trade. Dividing by shelf makes margin look worse; by list price, better than reality.'),hint:'Use the revenue line that already has trade spend taken out.'},
+  G(p=>numQ(`Net revenue ${money(p.A.net)}, COGS ${money(p.A.cogs)}. Gross margin $?`,p.A.gm,`${money(p.A.net)} − ${money(p.A.cogs)} = ${money(p.A.gm)}.`,'Subtract COGS from net revenue.')),
+  G(p=>numQ('Same product. Gross margin as a % of net revenue?',p.A.g,`${money(p.A.gm)} ÷ ${money(p.A.net)} = ${p.A.g}%. A ten is ${money(p.A.net/10)}, and ${p.A.g/10} of them make ${money(p.A.gm)}.`,`A ten is ${money(p.A.net/10)}. How many fit into the gross margin dollars?`,{pre:'',suf:'%',tol:1})),
+  G(p=>numQ(`Net revenue ${money(p.B.net)}, COGS ${money(p.B.cogs)}. Gross margin %?`,p.B.g,`${money(p.B.net)} − ${money(p.B.cogs)} = ${money(p.B.gm)}. A ten is ${money(p.B.net/10)}; ${p.B.g/10} tens make ${money(p.B.gm)}, so ${p.B.g}%.`,`Find gross margin dollars first. Then each ten is ${money(p.B.net/10)}.`,{pre:'',suf:'%',tol:1})),
+  G(p=>{const T=p.T,trap=Math.round(T.gm/T.shelf*100);return mcQ(`Shelf ${money(T.shelf)}, net revenue ${money(T.net)}, COGS ${money(T.cogs)}. Gross margin %?`,`${T.g}%`,[`${trap}%`,`${100-T.g}%`,`${Math.round(T.cogs/T.shelf*100)}%`],`${money(T.net)} − ${money(T.cogs)} = ${money(T.gm)}, and ${money(T.gm)} ÷ ${money(T.net)} = ${T.g}%. ${trap}% is the trap answer: it divides by shelf.`,'Shelf price is a distractor here. Which number is the denominator?',k=>`${T.g+5*k}%`)}),
+  G(p=>{const E=p.E,ten=E.net/10;return numQ(`Net revenue ${money(E.net)}, COGS ${money(E.cogs)}. Gross margin % (nearest whole number)?`,E.pct,`${money(E.net)} − ${money(E.cogs)} = ${money(E.gm)}. A ten is ${money(ten)}, so that's about ${(E.gm/ten).toFixed(1)} tens, or ${E.pct}%.`,`A ten is ${money(ten)}. Count how many tens fit into the margin dollars, then estimate the leftover.`,{pre:'',suf:'%',tol:1})}),
+  {...MC('Gross margin fell from 42% to 36%. COGS per unit was flat. Most likely cause?',['COGS went up','Freight costs rose','Trade spend rose, so net revenue per unit fell','Volume grew'],2,'With COGS flat, a smaller denominator means more of each dollar goes to COGS. Freight sits below gross margin, so it can\'t explain this.'),hint:'If COGS didn\'t move, something changed in the denominator. What shrinks net revenue?'}
+ ]},
+ {id:'u1l4',name:'Trade spend & accruals',sub:'Where margins quietly leak',items:[
+  L('Trade spend, accrued',`<ul><li><b>Off-invoice:</b> discount taken right on the invoice.</li><li><b>Scan-down:</b> paid per unit scanned at the register.</li><li><b>Bill-back:</b> retailer bills you after the promo.</li><li><b>Slotting:</b> fee for shelf space.</li></ul>
+   <p>Deductions arrive weeks later, so you <b>accrue</b>: book the estimated trade cost at the moment of sale, then true it up monthly against actual deductions.</p>`),
+  MC('When do you book estimated trade spend?',['When the deduction arrives','At the moment of sale','At quarter end','When the promo ends'],1,'Every case shipped on deal carries its trade cost. Book the estimate the day of the sale, then true it up.'),
+  MC('You accrued 10% trade. Actual deductions land at 14%. Your reported margin was…',['Accurate','Understated by 4 points','Overstated by 4 points','Off by 14 points'],2,'Under-accruing makes margins look better than reality until the deductions catch up. Classic diligence red flag.'),
+  MC('A retailer bills you after the promo for the discount. That is a…',['Off-invoice','Scan-down','Bill-back','Slotting fee'],2,'Bill-backs settle after the fact, which is why accruals matter.'),
+  MC('Which diligence question should you expect on trade?',['What\'s your brand NPS?','How much is in unresolved or disputed deductions?','How many SKUs do you have?','Who designed your packaging?'],1,'Investors probe accrual rate vs actual, true-up cadence, and aged unresolved deductions.')
+ ]},
+ {id:'u1l5',name:'Price & breakeven',sub:'Elasticity as a decision rule',items:[
+  L('How much volume can you lose?',`<p><b>Breakeven volume</b> = old contribution per unit ÷ new contribution per unit.</p><p>Volume you can lose = 1 − that.</p><p><b>Elasticity</b> = % change in volume ÷ % change in price.</p><div class="tip">Test price in matched stores for 8 to 12 weeks. Watch velocity <i>and</i> repeat.</div>`),
+  G(()=>{const o=pk([0.30,0.40,0.50,0.60]),n=r2(o+pk([0.10,0.20,0.25,0.30])),keep=o/n,a=r1((1-keep)*100);return numQ(`Contribution goes from ${money(o)} to ${money(n)} a unit. Max volume you can lose before total contribution falls?`,a,`${money(o)} ÷ ${money(n)} = ${Math.round(keep*100)}% of old volume needed. You can lose about ${Math.round(a)}%.`,'Old contribution ÷ new contribution is the share of volume you must keep. The rest is what you can lose.',{pre:'',suf:'%',tol:1})}),
+  G(()=>{const o=pk([0.05,0.06,0.08,0.10]),n=pk([0.20,0.24,0.25,0.30]),keep=o/n,a=r1((1-keep)*100);return numQ(`Contribution goes from ${money(o)} to ${money(n)} a unit. Max volume you can lose?`,a,`${money(o)} ÷ ${money(n)} = ${Math.round(keep*100)}% of volume needed. You can lose about ${Math.round(a)}%. Thin-margin brands gain the most from price.`,'Same formula: old ÷ new is the share of volume you must keep.',{pre:'',suf:'%',tol:1})}),
+  MC('Best way to test a price increase?',['Raise it everywhere and watch sales','Matched test vs control stores for 8 to 12 weeks','Ask the buyer what they think','Run a consumer survey'],1,'Controlled test isolates price from seasonality, distribution changes and promo overlap.'),
+  MC('After a price increase, velocity held but repeat rate fell. What does that tell you?',['Price worked','Price hurt you quietly','Distribution grew','Nothing'],1,'Trial held, loyalty slipped. Velocity will follow repeat down a few months later.'),
+  G(()=>{let pr,v;do{pr=pk([5,8,10,20]);v=pk([2,4,6,10,15,30])}while(v===pr);const e=-v/pr;return mcQ(`Price up ${pr}%, volume down ${v}%. Elasticity?`,elas(e),[elas(-pr/v),elas(v/pr),elas(-v)],`−${v}% ÷ ${pr}% = ${elas(e)}. ${v<pr?'Inelastic: volume falls less than price rises, so revenue goes up.':'Elastic: volume falls faster than price rises, so revenue goes down.'}`,'Volume change divided by price change. Watch the sign.',k=>elas(e-k))})
+ ]}
+]},
+{id:'u2',name:'Working capital',score:'Why growth eats cash',lessons:[
+ {id:'u2l1',name:'Cash tied up',sub:'Inventory + receivables − payables',setup:()=>{const inv=pk([150,180,200,240,300]),ar=pk([90,110,140,160]),ap=pk([60,80,100,120]),g=pk([20,25,40,50]);return{inv,ar,ap,g,wc:inv+ar-ap}},items:[
+  L('Why growth eats cash',`<p><b>Working capital = inventory (at cost) + receivables − payables.</b></p><ul><li>Inventory: valued at what you paid, not what you hope to sell it for.</li><li>Receivables: what retailers owe you.</li><li>Payables: what you owe co-man and suppliers.</li></ul><p>Grow sales and all three grow, so you fund the increase before growth pays you back.</p>`),
+  MC('Inventory in working capital is valued at…',['Expected net revenue','Retail value','Cost (COGS)','Gross margin'],2,'It measures cash already spent and stuck. Revenue you haven\'t earned isn\'t yours yet.'),
+  G(p=>numQ(`Inventory $${p.inv}K, receivables $${p.ar}K, payables $${p.ap}K. Working capital in $K?`,p.wc,`${p.inv} + ${p.ar} − ${p.ap} = ${p.wc}. That cash is tied up, not in the bank.`,'Add what\'s stuck (inventory, receivables), then subtract what suppliers are financing for you.',{pre:'$',suf:'K',tol:0.5})),
+  G(p=>numQ(`Sales grow ${p.g}%. Roughly how much new cash (in $K) do you need to fund it?`,r1(p.wc*p.g/100),`$${p.wc}K × ${p.g}% = about $${r1(p.wc*p.g/100)}K more tied up.`,`Find ${p.g}% of your working capital.`,{pre:'$',suf:'K',tol:1})),
+  MC('Why can a profitable brand run out of cash?',['Profit is fake','Growth ties up more inventory and receivables before you\'re paid','Taxes','Retailers never pay'],1,'Profit shows on the P&L; cash is stuck in inventory and receivables. Growth makes the gap bigger.')
+ ]},
+ {id:'u2l2',name:'Cash conversion cycle',sub:'The days version',setup:()=>{const set=()=>{let i,r,a;do{i=pk([40,50,60,70,80]);r=pk([30,35,40,45,55]);a=pk([20,25,30])}while(new Set([i,r,a]).size<3);return{i,r,a}};
+   const X=set();let a2;do{a2=X.a+pk([10,15,20])}while(a2===X.i||a2===X.r);let Y;do{Y=set()}while(Y.i===X.i&&Y.r===X.r);return{X,a2,Y}},items:[
+  L('Days your cash is stuck',`<p><b>CCC = inventory days + receivable days − payable days.</b></p><p>Inventory days = how long stock lasts at your current sales pace.</p><div class="tip">Every day you cut frees roughly one day of COGS in cash.</div>`),
+  G(p=>numQ(`Inventory ${p.X.i} days, receivables ${p.X.r}, payables ${p.X.a}. Cycle in days?`,p.X.i+p.X.r-p.X.a,`${p.X.i} + ${p.X.r} − ${p.X.a} = ${p.X.i+p.X.r-p.X.a}.`,'Inventory days plus receivable days, minus payable days.',{pre:'',suf:'days',tol:0.5})),
+  G(p=>numQ(`Same, but payables stretch to ${p.a2} days. New cycle?`,p.X.i+p.X.r-p.a2,`${p.X.i} + ${p.X.r} − ${p.a2} = ${p.X.i+p.X.r-p.a2}. You freed ${p.a2-p.X.a} days.`,'Only payables changed. Rerun the same formula.',{pre:'',suf:'days',tol:0.5})),
+  G(p=>numQ(`Inventory ${p.Y.i}, receivables ${p.Y.r}, payables ${p.Y.a}. Cycle?`,p.Y.i+p.Y.r-p.Y.a,`${p.Y.i} + ${p.Y.r} − ${p.Y.a} = ${p.Y.i+p.Y.r-p.Y.a}.`,'Inventory plus receivables, minus payables.',{pre:'',suf:'days',tol:0.5})),
+  MC('Which of these shortens the cycle?',['Retailer moves from net 30 to net 60','Building safety stock','Co-man moves you from net 30 to net 45','Adding a new warehouse'],2,'Longer payables subtract more days. Slower retailer pay and more stock both lengthen the cycle.')
+ ]},
+ {id:'u2l3',name:'Pulling the levers',sub:'Pay slower, collect faster',items:[
+  MC('For a small brand, which lever usually has more room?',['Collect faster from retailers','Pay suppliers slower','Both equal','Neither'],1,'Retailers set terms for everyone. A co-man who wants your volume will negotiate one-on-one.'),
+  MC('What should you offer a co-man for longer terms?',['"More volume, hopefully"','A minimum annual volume commitment or longer contract','A bigger logo on the box','Nothing'],1,'Co-mans pay for certainty. A forecast, minimum, or contract term gives it to them.'),
+  MC('What volume should you commit to?',['Your plan','Your stretch goal','Your downside case','Last year\'s'],2,'Miss a minimum and you may owe a penalty right when cash is tight.'),
+  MC('An "early-pay discount" means…',['You pay suppliers early for a discount','You give up ~2% to get paid in 10 days','Retailer pays you a bonus','A factoring fee'],1,'You trade a small discount for faster cash. Factoring is the lender version.')
+ ]}
+]},
+{id:'u3',name:'The capital stack',score:'Where the money comes from',lessons:[
+ {id:'u3l1',name:'Cheapest money first',sub:'Terms, debt, then equity',items:[
+  L('The menu, cheapest to priciest',`<ol><li><b>Operational:</b> better supplier and retailer terms.</li><li><b>Debt:</b> PO financing, inventory loans / ABL, factoring, bank lines.</li><li><b>Convertibles:</b> SAFEs and notes that turn into equity later.</li><li><b>Equity:</b> angels, VC/growth funds, strategics.</li></ol><p>Equity is the most expensive: a permanent claim on every future dollar, plus terms and control.</p>`),
+  MC('Why is equity the most expensive money?',['Highest interest rate','Permanent claim on all future value, plus terms and control','It\'s hardest to find','Banks charge fees'],1,'Debt ends when repaid. Equity takes its share of the exit forever.'),
+  MC('PO financing is…',['A bank line of credit','A lender paying your co-man to fill a confirmed retail order','Selling invoices','A convertible note'],1,'Useful when you land a big order you can\'t fund. Needs a real purchase order.'),
+  MC('Factoring is…',['Selling your invoices for cash now at a fee','A loan against inventory','Equity from a strategic','A board vote'],0,'You get cash today and the factor collects from the retailer.'),
+  MC('A SAFE is…',['Debt you repay with interest','Money now that converts to equity at the next round','A board seat','A warehouse loan'],1,'It defers the valuation question, but it is still future dilution.'),
+  MC('A key risk of taking money from a strategic (e.g., a big food company)?',['They never pay','They may limit who can buy you later','They require factoring','No risk'],1,'They can bring distribution, but their presence can chill other acquirers.')
+ ]}
+]},
+{id:'u4',name:'Cap table protection',score:'Who owns what, who gets paid',lessons:[
+ {id:'u4l1',name:'Dilution & pro rata',sub:'Who shrinks when you raise',setup:()=>({f:pk([5,5.5,7,7.5]),n:pk([2,3,4,5])}),items:[
+  L('New shares shrink everyone',`<table class="ledger"><tr><td>Holder</td><td>Before → After</td></tr><tr><td>Founder 6.0M</td><td>60% → 48%</td></tr><tr><td>Early investor 2.0M</td><td>20% → 16%</td></tr><tr><td>Option pool 2.0M</td><td>20% → 16%</td></tr><tr class="tot"><td>New fund 2.5M</td><td>0% → 20%</td></tr></table><p><b>Pro rata:</b> right to buy into a new round to hold your %. You pay cash for it.</p><p><b>Option pool:</b> shares reserved for employee equity, including yours.</p>`),
+  G(p=>numQ(`Founder holds ${p.f}M of 10M shares. The round issues ${p.n}M new shares. Founder % after?`,r1(p.f/(10+p.n)*100),`${p.f} ÷ ${10+p.n} = ${r1(p.f/(10+p.n)*100)}%.`,'Divide founder shares by total shares after the round.',{pre:'',suf:'%',tol:0.5})),
+  MC('Pro rata lets an existing investor…',['Avoid dilution for free','Buy into a new round to keep their %','Veto the round','Get paid first'],1,'They must put in real cash, and it shrinks room for new investors.'),
+  MC('New fund requires the option pool topped up before it invests. Who absorbs that dilution?',['The new fund','Existing holders','Nobody','The co-man'],1,'"Pre-money pool" means founders and earlier investors pay for it.'),
+  G(p=>numQ(`Same round. The new fund's % after?`,r1(p.n/(10+p.n)*100),`${p.n} ÷ ${10+p.n} = ${r1(p.n/(10+p.n)*100)}%.`,'Their new shares divided by total shares after the round.',{pre:'',suf:'%',tol:0.5}))
+ ]},
+ {id:'u4l2',name:'Valuation',sub:'Pre-money, post-money, lead',items:[
+  L('Price is set by percentage',`<p><b>Pre-money + new money = post-money.</b> New investors own new money ÷ post-money.</p><p>Share count is bookkeeping. The <b>lead investor</b> sets the terms; others follow; the board approves.</p><p>Multiples run on <b>net revenue</b>: roughly 2 to 4× for fast-growing, healthy-margin CPG.</p>`),
+  G(()=>{const pre=pk([40,60,75,120]),m=pk([10,15,25,30]);return numQ(`$${pre}M pre-money, raising $${m}M. Post-money in $M?`,pre+m,`${pre} + ${m} = ${pre+m}.`,'Post-money is pre-money plus the cash coming in.',{pre:'$',suf:'M',tol:0.5})}),
+  G(()=>{const pre=pk([15,20,30,45,90]),m=pk([5,10,15]);const a=r1(m/(pre+m)*100);return numQ(`$${pre}M pre-money, raising $${m}M. New investor %?`,a,`Post is $${pre+m}M. ${m} ÷ ${pre+m} = ${a}%.`,'Find post-money first, then new money ÷ post-money.',{pre:'',suf:'%',tol:0.5})}),
+  MC('Revenue multiples in CPG are applied to…',['Retail sales','Net revenue','Gross sales','Units'],1,'Never retail dollars.'),
+  MC('The lead investor…',['Writes the smallest check','Sets the round\'s terms and others follow','Is always the founder','Only does diligence'],1,'Talk to several leads in parallel to keep your leverage before the term sheet.'),
+  MC('Main risk of taking the richest valuation offered?',['Too much cash','A down round if you can\'t grow into it','Lower taxes','None'],1,'A high bar now can trigger painful dilution and anti-dilution later.')
+ ]},
+ {id:'u4l3',name:'Liquidation preference',sub:'Who actually gets paid',setup:()=>{
+   const inv=pk([5,8,10,12]),own=pk([15,20,25]),f=own/100,lo=r1(inv*pk([1.2,1.5,1.8])),hi=Math.round(inv/f*pk([1.5,2,2.5]));
+   const i2=pk([4,6,8]),o2=pk([20,25,30]),cap=pk([2,3]),x2=pk([30,40,50]),part=i2+o2/100*(x2-i2),capped=Math.min(part,cap*i2),conv=o2/100*x2;
+   return{inv,own,f,lo,hi,i2,o2,cap,x2,part,capped,conv,ans2:Math.max(capped,conv)}},items:[
+  G(p=>L('Paid first, and how much',`<p>A <b>1× preference</b> means the investor gets their money back first at an exit.</p><ul><li><b>Non-participating:</b> the larger of money back <i>or</i> their %.</li><li><b>Participating:</b> money back <i>and</i> their % of the rest.</li><li><b>Cap:</b> ceiling on total participating payout. Never gives the investor more.</li></ul><div class="tip">Setup for this run: investor puts in $${p.inv}M, owns ${p.own}%, 1× preference.</div>`)),
+  G(p=>numQ(`Non-participating, exit at ${mM(p.lo)}. Investor takes ($M)?`,p.inv,`${p.own}% would be ${mM(p.f*p.lo)}, so they take the $${p.inv}M preference.`,`Compare their $${p.inv}M back with ${p.own}% of the exit. They take the larger.`,{pre:'$',suf:'M',tol:0.06})),
+  G(p=>numQ(`Non-participating, exit at $${p.hi}M. Investor takes ($M)?`,r2(p.f*p.hi),`${p.own}% of $${p.hi}M = ${mM(p.f*p.hi)}, which beats $${p.inv}M back, so they convert.`,`Same comparison: $${p.inv}M back, or ${p.own}% of $${p.hi}M?`,{pre:'$',suf:'M',tol:0.06})),
+  G(p=>numQ(`Participating, exit at ${mM(p.lo)}. Investor takes ($M)?`,r2(p.inv+p.f*(p.lo-p.inv)),`$${p.inv}M + ${p.own}% of the remaining ${mM(p.lo-p.inv)} = ${mM(p.inv+p.f*(p.lo-p.inv))}.`,'Money back first, then their % of whatever is left.',{pre:'$',suf:'M',tol:0.06})),
+  G(p=>numQ(`Participating, exit at $${p.hi}M. Investor takes ($M)?`,r2(p.inv+p.f*(p.hi-p.inv)),`$${p.inv}M + ${p.own}% of ${mM(p.hi-p.inv)} = ${mM(p.inv+p.f*(p.hi-p.inv))}.`,'Money back first, then their % of what remains after that.',{pre:'$',suf:'M',tol:0.06})),
+  MC('A 3× cap on participating preferred…',['Gives the investor more','Limits total payout to 3× their money','Triples the preference','Only matters at small exits'],1,'It only bites at mid-size exits, where most CPG outcomes land.'),
+  G(p=>numQ(`$${p.i2}M in for ${p.o2}%, participating, capped at ${p.cap}×. Exit $${p.x2}M. Investor takes ($M)?`,r2(p.ans2),`Participating: $${p.i2}M + ${p.o2}% of $${p.x2-p.i2}M = ${mM(p.part)}. The ${p.cap}× cap is $${p.cap*p.i2}M, so that route pays ${mM(p.capped)}. Converting pays ${p.o2}% of $${p.x2}M = ${mM(p.conv)}. Investor takes ${mM(p.ans2)}.`,'Work out the participating payout, check it against the cap, then compare with simply converting.',{pre:'$',suf:'M',tol:0.06}))
+ ]},
+ {id:'u4l4',name:'Board & anti-dilution',sub:'Control and down rounds',items:[
+  MC('Board is 2 founders, 2 investors, 1 independent. Who holds real power?',['Founders','Investors','Whoever picks or approves the independent','The CEO'],2,'The independent is the swing vote on every contested decision, including firing the CEO.'),
+  MC('Protective provisions are…',['Founder perks','Investor vetoes on actions like new financing or a sale','Insurance','Option vesting'],1,'They can override who holds the seat majority.'),
+  MC('Board deadlocks 2–2 with no independent. Biggest risk?',['Nothing changes','Contested decisions stall, including financing','The CEO gets more power','Shares double'],1,'A stalled board can starve the company of cash. Fix: an independent approved by both sides.'),
+  MC('Who pays for an investor\'s anti-dilution protection?',['The new investor','The protected investor','Everyone else holding shares','The bank'],2,'Including you, the founders and the option pool.'),
+  MC('The standard, gentler anti-dilution type is…',['Full ratchet','Weighted average','Participating','Pro rata'],1,'Full ratchet resets price all the way down. Brutal and rare. Always ask which.')
+ ]}
+]},
+{id:'u5',name:'Executive equity',score:'What a grant is really worth',lessons:[
+ {id:'u5l1',name:'Options & vesting',sub:'What your grant is really worth',setup:()=>({sh:pk([800,1000,1200,1500]),st:pk([0.50,1.00,1.50,2.00]),m:pk([15,18,21,24,30,36]),e:pk([6,9,11])}),items:[
+  G(p=>L('Reading your grant',`<ul><li><b>Option:</b> right to buy at a fixed <b>strike price</b>.</li><li><b>Vesting:</b> usually 4 years, 1-year cliff, then monthly.</li><li><b>Acceleration:</b> double trigger = vests on sale <i>and</i> termination.</li><li><b>Exercise window:</b> often 90 days after you leave; tax can apply.</li></ul><div class="tip">Setup for this run: ${p.sh.toLocaleString()}K shares, ${money(p.st)} strike, 4-year vest, 1-year cliff.</div>`)),
+  G(p=>numQ(`Board replaces you at ${p.m} months. What % of the grant is vested?`,r1(p.m/48*100),`${p.m} ÷ 48 months = ${r1(p.m/48*100)}%.`,'Vesting runs over 48 months. You\'re past the cliff, so every month served counts.',{pre:'',suf:'%',tol:0.5})),
+  G(p=>{const v=p.sh*p.m/48,c=r1(v*p.st);return numQ('Cost to exercise those vested shares, in $K?',c,`${r1(v).toLocaleString()}K vested shares × ${money(p.st)} = about $${c.toLocaleString()}K, before any tax.`,'Vested shares times the strike price.',{pre:'$',suf:'K',tol:Math.max(1,c*0.01)})}),
+  G(p=>mcQ(`You leave at ${p.e} months. Vested shares?`,'0',[`${Math.round(p.sh*p.e/48)}K`,`${Math.round(p.sh/4)}K`,'All'],'The cliff means nothing vests before 12 months.','What happens before the one-year cliff?')),
+  MC('Minimum acceleration to negotiate as CEO?',['None','Single trigger only','Double trigger','Full ratchet'],2,'Double trigger protects you if a buyer replaces you after the sale.'),
+  MC('A 3% grant means little until you know…',['The logo','Fully diluted shares, the preference stack, and planned raises','The office location','The strike price only'],1,'A 3% grant today can be 2% after the next raise, and preferences sit above you at exit.')
+ ]}
+]}
+];
+
+const HINTS={"Which number do investors value a CPG brand on?": "Think about what the brand actually keeps after the retailer, distributor and promotions take their share.", "What comes right after net revenue in the waterfall?": "Net revenue is the top of your own P&L. What's the first cost of actually making the product?", "Roughly what gross margin on net revenue does a healthy CPG brand run?": "A brand at 16% is in trouble. Healthy is more than double that, but not software-level.", "A founder pitches \"50% gross margin.\" Your first question?": "List-price margin hides what retailers deduct. Which number would expose it?", "Shelf $10.00. Retailer wants 35%. What does the retailer pay?": "Each ten is $1.00. Take three and a half tens off the top.", "Shelf $8.00. Retailer wants 30%. What does the retailer pay?": "Find 10% of $8.00, then count how many tens you keep.", "Shelf $4.00, retailer margin 35%. Which is right?": "Margin is a share of the selling price. Look for the option that keeps 65% of $4.00 rather than dividing.", "Shelf $14.00. Retailer wants 35%. What does the retailer pay?": "Each ten is $1.40. Take three tens, then half a ten more, off the top.", "Shelf $12.00. Retailer wants 35%. What does the retailer pay?": "Each ten is $1.20. Three tens plus half a ten come off.", "Shelf $5.00. Retailer wants 40%. What does the retailer pay?": "Each ten is $0.50. You keep six of them.", "Step 1. What does the retailer pay?": "The retailer takes 40% of $5.00. You keep the other six tens.", "Step 2. What do you sell to the distributor at?": "The distributor takes 20% of what the retailer pays. That's one fifth.", "Step 3. Net revenue after 15% off-invoice?": "15% is 10% plus half of 10%. Find it on your price to the distributor, then subtract.", "Step 4. Gross margin as a % of net revenue?": "Net revenue minus COGS gives gross margin dollars. Divide by net revenue, not shelf.", "Step 5. Contribution per unit?": "Start from gross margin dollars and subtract per-unit freight.", "When do you book estimated trade spend?": "Accruals match a cost to the period of the sale that caused it.", "You accrued 10% trade. Actual deductions land at 14%. Your reported margin was…": "You booked less cost than you really had. Does that make margin look better or worse?", "A retailer bills you after the promo for the discount. That is a…": "The name says when the bill shows up.", "Which diligence question should you expect on trade?": "Trade problems hide in deductions that haven't been settled yet.", "Contribution goes from $0.40 to $0.60 a unit. Max volume you can lose before total contribution falls?": "Old contribution ÷ new contribution is the share of volume you must keep. The rest is what you can lose.", "Contribution goes from $0.08 to $0.20 a unit. Max volume you can lose?": "Same formula: old ÷ new is the share you must keep.", "Best way to test a price increase?": "You need to separate price from seasonality and promos. What gives you a comparison group?", "After a price increase, velocity held but repeat rate fell. What does that tell you?": "Velocity includes first-time buyers. Repeat tells you whether they came back.", "Price up 10%, volume down 5%. Elasticity?": "Volume change divided by price change. Watch the sign.", "Inventory in working capital is valued at…": "Working capital measures cash you have already spent.", "Inventory $200K, receivables $150K, payables $120K. Working capital in $K?": "Add what's stuck (inventory, receivables), then subtract what suppliers are financing for you.", "Sales grow 50%. Roughly how much new cash (in $K) do you need to fund it?": "Scale working capital by 1.5, then keep only the increase.", "Why can a profitable brand run out of cash?": "Profit is recorded at the sale; cash arrives later. What happens to that gap as you grow?", "Inventory 60 days, receivables 45, payables 30. Cycle in days?": "Inventory days plus receivable days, minus payable days.", "Same, but payables stretch to 40 days. New cycle?": "Only payables changed. Rerun the same formula.", "Inventory 50, receivables 35, payables 25. Cycle?": "Inventory plus receivables, minus payables.", "Which of these shortens the cycle?": "Look for the option that lets you hold onto your cash longer before paying out.", "For a small brand, which lever usually has more room?": "Who sets terms for everyone, and who negotiates one-on-one because they want your volume?", "What should you offer a co-man for longer terms?": "Longer terms are a risk for the co-man. What reduces their uncertainty?", "What volume should you commit to?": "Missing a minimum can cost you a penalty. Which forecast are you most sure you'll hit?", "An \"early-pay discount\" means…": "It speeds up cash coming in to you, at a small cost.", "Why is equity the most expensive money?": "Debt ends when you repay it. Does equity ever end?", "PO financing is…": "The name says what the lender is lending against.", "Factoring is…": "It turns money retailers owe you into cash today.", "A SAFE is…": "It's a placeholder for an ownership stake that gets priced later.", "A key risk of taking money from a strategic (e.g., a big food company)?": "Picture that strategic's biggest competitor wanting to buy you.", "Founder holds 6M shares of 12.5M after the round. Founder %?": "Founder shares divided by total shares after the round.", "Pro rata lets an existing investor…": "It's about holding a percentage, and it isn't free.", "New fund requires the option pool topped up before it invests. Who absorbs that dilution?": "If the pool grows before the new money comes in, whose shares exist at that moment?", "New fund buys 2.5M of 12.5M total shares. Their %?": "Their shares divided by total shares.", "$80M pre-money, raising $20M. Post-money in $M?": "Post-money is pre-money plus the cash coming in.", "$30M pre-money, raising $10M. New investor %?": "Find post-money first, then new money ÷ post-money.", "Revenue multiples in CPG are applied to…": "Investors use the revenue line that already reflects trade spend.", "The lead investor…": "Someone has to anchor price and terms so others can follow.", "Main risk of taking the richest valuation offered?": "Your next round needs a higher price than this one. What if you can't get it?", "Non-participating, exit at $15M. Investor takes ($M)?": "Compare their money back with 20% of the exit. They take the larger.", "Non-participating, exit at $60M. Investor takes ($M)?": "Same comparison: $10M back, or 20% of $60M?", "Participating, exit at $15M. Investor takes ($M)?": "Money back first, then 20% of whatever is left.", "Participating, exit at $60M. Investor takes ($M)?": "Money back first, then 20% of what remains after that.", "A 3× cap on participating preferred…": "A ceiling can only push a payout down.", "$8M in for 25%, participating, capped at 2×. Exit $40M. Investor takes ($M)?": "Work out the participating payout, check it against 2× their money, then compare with simply converting.", "Board is 2 founders, 2 investors, 1 independent. Who holds real power?": "With 2 against 2, someone breaks every tie.", "Protective provisions are…": "They protect the investor, not the founder.", "Board deadlocks 2–2 with no independent. Biggest risk?": "If nothing contested can pass, what about raising money?", "Who pays for an investor's anti-dilution protection?": "The protected investor gets extra shares. That percentage has to come from somewhere.", "The standard, gentler anti-dilution type is…": "One resets the price all the way down. The other blends it.", "Board replaces you at 18 months. What % of the grant is vested?": "Vesting runs over 48 months. You're past the cliff, so every month served counts.", "Cost to exercise those vested shares, in $K?": "Vested shares times the strike price.", "You leave at 11 months. Vested shares?": "What happens before the one-year cliff?", "Minimum acceleration to negotiate as CEO?": "You want protection if a buyer replaces you after a sale, not a windfall just because there was a sale.", "A 3% grant means little until you know…": "A percentage today can shrink, and others may get paid before you."};
+
+/* ---------- STATE ---------- */
+const KEY='waterfall-drills-public-v1';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let S={xp:0,done:{},streak:0,last:null,speedBest:null};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function bumpStreak(){const t=today();if(S.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.streak=(S.last===ys)?S.streak+1:1;S.last=t}
+function liveStreak(){if(!S.last)return 0;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();return(S.last===today()||S.last===ys)?S.streak:0}
+const level=()=>Math.floor(S.xp/100)+1;
+
+const app=document.getElementById('app');
+const allLessons=UNITS.flatMap(u=>u.lessons);
+
+/* ---------- HOME ---------- */
+function home(){
+  const total=allLessons.length,doneN=allLessons.filter(l=>S.done[l.id]).length;
+  let nextId=null;
+  let h=`<div class="wrap">${statbar()}
+  <section class="hero"><h1>Stay sharp on the numbers behind consumer brands.</h1>
+   <p>Five-minute drills on CPG finance: the P&amp;L waterfall, gross margin, working capital, cap tables and equity. New numbers every run.</p>
+   <div class="levelrow"><b style="color:var(--ink)">Level ${level()}</b><div class="lvlbar"><i style="width:${S.xp%100}%"></i></div><span>${doneN}/${total} lessons</span></div>
+   <button class="speedcard" id="speed"><span class="ic">${ICON.timer}</span><span><b>Margin speed round</b><small>10 random retailer-margin reps${S.speedBest?` · best ${S.speedBest.c}/10 in ${S.speedBest.t}s`:''}</small></span></button>
+  </section>`;
+  UNITS.forEach((u,ui)=>{
+    h+=`<section class="unit"><div class="unithead"><span class="eyebrow">Unit ${ui+1} · ${u.score}</span><h2>${u.name}</h2></div><div class="path">`;
+    u.lessons.forEach((l,i)=>{
+      const done=!!S.done[l.id];const open=i===0||S.done[u.lessons[i-1].id];
+      let cls=done?'done':open?'':'locked';
+      if(!done&&open&&!nextId){nextId=l.id;cls+=' next'}
+      const ic=done?ICON.check:open?ICON.star:ICON.lock;
+      h+=`<button class="node ${cls}" data-l="${l.id}" ${open?'':'aria-disabled="true"'}><span class="disc">${ic}</span><span class="nlabel"><b>${l.name}</b><small>${done?(S.done[l.id]===3?'Perfect':'Done')+' · replay':l.sub}</small></span></button>`;
+    });
+    h+=`</div></section>`;
+  });
+  h+=`<footer class="credit"><p>Built by Jake Sloan to stay sharp on CPG finance, and shared for anyone who wants the reps.</p><p>For practice and education only. Examples are simplified and are not financial, legal or tax advice.</p><button class="ghost" id="reset">Reset progress</button></footer></div>`;
+  app.innerHTML=h;
+  app.querySelectorAll('.node').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked'))return;startLesson(allLessons.find(x=>x.id===b.dataset.l))});
+  document.getElementById('speed').onclick=startSpeed;
+  const r=document.getElementById('reset');let armed=false;
+  r.onclick=()=>{if(!armed){armed=true;r.textContent='Tap again to erase all XP and progress';setTimeout(()=>{armed=false;r.textContent='Reset progress'},4000);return}S={xp:0,done:{},streak:0,last:null,speedBest:null};save();home()};
+  if(nextId){const n=app.querySelector(`[data-l="${nextId}"]`);}
+  window.scrollTo(0,0);
+}
+function statbar(){return `<header class="bar"><span class="brandmark"><span style="color:var(--brand);display:flex;width:22px">${ICON.wf}</span>Waterfall</span>
+ <span class="stat streak" title="Day streak">${ICON.flame}<span>${liveStreak()}</span></span>
+ <span class="stat xp" title="Total XP">${ICON.bolt}<span>${S.xp}</span></span></header>`}
+
+/* ---------- LESSON PLAYER ---------- */
+let P=null;
+function startLesson(lesson){
+  const prm=lesson.setup?lesson.setup():{};
+  const items=lesson.items.map(x=>x.gen?x.gen(prm):x).map(shuffleMC);
+  P={lesson,items,queue:items.map((it,i)=>({...it,k:i,retry:0})),total:items.length,cleared:0,hearts:3,missed:0,mode:'lesson',seen:[],log:[]};
+  render();
+}
+function startSpeed(){
+  const shelves=[3,4,5,6,7,8,9,10,12,15,20],margins=[25,30,35,40];
+  const items=[];for(let i=0;i<10;i++){let s,m;do{s=shelves[Math.floor(Math.random()*shelves.length)];m=margins[Math.floor(Math.random()*margins.length)]}while(s*10===100-m);const a=Math.round(s*(100-m))/100;
+    items.push({...N(`Shelf $${s.toFixed(2)}. Retailer wants ${m}%. Retailer pays?`,a,`Keep ${100-m}%: $${s.toFixed(2)} × ${(100-m)/100} = $${a.toFixed(2)}.`),hint:`Each ten is $${(s/10).toFixed(2)}. The retailer takes ${m/10} tens off the top.`,k:i,retry:99})}
+  P={lesson:{id:'speed',name:'Margin speed round'},queue:items,total:10,cleared:0,hearts:Infinity,missed:0,mode:'speed',correct:0,t0:Date.now(),log:[]};
+  render();
+  P.tick=setInterval(()=>{const el=document.getElementById('tm');if(el)el.textContent=Math.floor((Date.now()-P.t0)/1000)+'s'},250);
+}
+function heartsHtml(){if(P.mode==='speed')return `<span class="timer" id="tm">0s</span>`;let h='<span class="hearts" aria-label="'+P.hearts+' hearts left">';for(let i=0;i<3;i++)h+=`<span class="${i<P.hearts?'':'lost'}">${ICON.heart}</span>`;return h+'</span>'}
+function render(){
+  const it=P.queue[0];
+  const notes=(P.items||[]).filter(x=>x.t==='learn');
+  const pct=Math.round(P.cleared/P.total*100);
+  let body='';
+  if(it.t==='learn'){
+    body=`<span class="kicker">New concept</span><div class="learn"><h3>${it.title}</h3>${it.body}</div>`;
+  }else if(it.t==='mc'){
+    body=`<span class="kicker">${it.retry?'Try this one again':'Choose one'}</span><p class="qtext">${it.q}</p><div class="opts">${it.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  }else{
+    body=`<span class="kicker">${P.mode==='speed'?'Speed rep '+(P.cleared+1)+' of 10':it.retry?'Try this one again':'Do the math'}</span><p class="qtext">${it.q}</p>
+     <label class="numrow" for="ans">${it.pre?`<span class="unitlbl">${it.pre}</span>`:''}<input id="ans" inputmode="decimal" autocomplete="off" placeholder="0">${it.suf?`<span class="unitlbl">${it.suf}</span>`:''}</label>
+     <span class="hint">Say the inputs back first. Round to the cent.</span>`;
+  }
+  app.innerHTML=`<div class="wrap"><div class="player"><div class="ptop"><button class="xbtn" id="quit" aria-label="Quit lesson">${ICON.x}</button><div class="prog"><i style="width:${pct}%"></i></div>${notes.length&&it.t!=='learn'?`<button class="notesbtn" id="notes" aria-label="Review lesson notes">${ICON.book}<span>Notes</span></button>`:''}${heartsHtml()}</div>${body}</div></div>
+   <div class="foot" id="foot"><div class="footin"><div id="fb" hidden></div><div class="btnrow">${it.t==='learn'&&P.seen&&P.seen.length?'<button class="back" id="back">Back</button>':''}<button class="cta" id="go" ${it.t==='learn'?'':'disabled'}>${it.t==='learn'?'Got it':'Check'}</button></div></div></div>`;
+  const nb=document.getElementById('notes');if(nb)nb.onclick=()=>openNotes(notes);
+  const bb=document.getElementById('back');if(bb)bb.onclick=()=>{P.queue.unshift(P.seen.pop());P.cleared--;render();window.scrollTo(0,0)};
+  document.getElementById('quit').onclick=()=>{clearInterval(P.tick);P=null;home()};
+  const go=document.getElementById('go');
+  let sel=null;
+  if(it.t==='mc'){app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(go.dataset.state)return;app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.i;go.disabled=false})}
+  if(it.t==='num'){const inp=document.getElementById('ans');inp.focus({preventScroll:true});inp.oninput=()=>{go.disabled=!inp.value.trim()};inp.onkeydown=e=>{if(e.key==='Enter'&&!go.disabled)go.click()}}
+  let tries=0;const said=[];
+  const big=svg=>svg.replace('<svg','<svg width="24" height="24"');
+  function resetForRetry(){
+    const foot=document.getElementById('foot'),fb=document.getElementById('fb');
+    foot.classList.remove('ok','no');fb.hidden=true;go.textContent='Check';delete go.dataset.state;go.disabled=true;
+    if(it.t==='mc'){sel=null;app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'))}
+    else{const inp=document.getElementById('ans');inp.readOnly=false;inp.value='';inp.focus({preventScroll:true})}
+  }
+  go.onclick=()=>{
+    if(go.dataset.state==='next'){advance();return}
+    if(go.dataset.state==='retry'){resetForRetry();return}
+    if(it.t==='learn'){P.cleared++;const lc=P.queue.shift();if(P.seen)P.seen.push(lc);return next()}
+    let ok;
+    if(it.t==='mc'){ok=sel===it.a}
+    else{const inp=document.getElementById('ans');const v=parseFloat(inp.value.replace(/[^0-9.\-]/g,''));ok=!isNaN(v)&&Math.abs(v-it.a)<=it.tol;inp.readOnly=true}
+    if(it.t==='mc')said.push(it.opts[sel]);else{const iv=document.getElementById('ans').value.trim();said.push(`${it.pre}${iv}${it.suf?' '+it.suf:''}`)}
+    const foot=document.getElementById('foot'),fb=document.getElementById('fb');
+    foot.classList.remove('ok','no');fb.hidden=false;go.disabled=false;
+    if(ok){
+      if(it.t==='mc')app.querySelectorAll('.opt')[it.a].classList.add('right');
+      foot.classList.add('ok');
+      fb.innerHTML=`<div class="verdict">${big(ICON.check)}Correct</div><div class="why">${tries?'Got it on the second try. ':''}${it.why}</div>`;
+      go.textContent='Continue';go.dataset.state='next';
+      P.queue.shift();P.cleared++;if(P.mode==='speed'&&!tries)P.correct++;
+      P.log.push({it,res:tries?'hint':'first',said:said.slice()});
+      go.focus({preventScroll:true});return;
+    }
+    tries++;foot.classList.add('no');
+    if(tries===1){P.missed++;if(P.mode!=='speed'){P.hearts--;const hEl=app.querySelector('.hearts');if(hEl)hEl.outerHTML=heartsHtml()}}
+    const canRetry=tries===1&&(P.mode==='speed'||P.hearts>0);
+    if(canRetry){
+      if(it.t==='mc'){const b=app.querySelectorAll('.opt')[sel];b.classList.remove('sel');b.classList.add('wrong');b.disabled=true}
+      const hint=it.hint||HINTS[it.q]||'Say the inputs back, then walk it forward one step at a time.';
+      fb.innerHTML=`<div class="verdict">${big(ICON.x)}Incorrect</div><div class="why"><b>Hint:</b> ${hint}</div>`;
+      go.textContent='Try again';go.dataset.state='retry';
+      go.focus({preventScroll:true});return;
+    }
+    if(it.t==='mc'){app.querySelectorAll('.opt').forEach((b,i)=>{if(i===it.a)b.classList.add('right');else if(i===sel)b.classList.add('wrong')})}
+    const ansTxt=it.t==='num'?`${it.pre}${fmt(it.a)}${it.suf?' '+it.suf:''}`:it.opts[it.a];
+    fb.innerHTML=`<div class="verdict">${big(ICON.x)}Incorrect</div><div class="why"><b>Answer: ${ansTxt}.</b> ${it.why}${P.mode==='speed'||P.hearts<=0?'':' This one comes back at the end.'}</div>`;
+    go.textContent='Continue';go.dataset.state='next';
+    P.log.push({it,res:'miss',said:said.slice()});
+    const q=P.queue.shift();
+    if(P.mode==='speed')P.cleared++;else if(q.retry<2)P.queue.push({...q,retry:q.retry+1});else P.cleared++;
+    go.focus({preventScroll:true});
+  };
+}
+function openNotes(notes){
+  const ov=document.createElement('div');ov.className='review';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Lesson notes');
+  ov.innerHTML=`<div class="wrap"><div class="revhead"><h2>Lesson notes</h2><button class="back" id="closeNotes">Back to question</button></div>${notes.map(n=>`<div class="learn"><h3>${n.title}</h3>${n.body}</div>`).join('')}</div>`;
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  const close=()=>{ov.remove();document.body.style.overflow=''};
+  ov.querySelector('#closeNotes').onclick=close;ov.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  ov.querySelector('#closeNotes').focus();
+}
+const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(2).replace(/0$/,'').replace(/\.$/,'');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function advance(){if(P.mode!=='speed'&&P.hearts<=0)return finish(false);next()}
+function next(){if(!P.queue.length)return finish(true);render();window.scrollTo(0,0)}
+function reportCard(log){
+  if(!log.length)return '';
+  const ans=it=>it.t==='num'?`${it.pre}${fmt(it.a)}${it.suf?' '+it.suf:''}`:it.opts[it.a];
+  const groups=[['miss','Missed','Study these first. Here is why the answer is what it is.'],['hint','Right after a hint','You got there. Here is the clean path so it sticks.'],['first','Right first try','Why your answer was right.']];
+  let h='<section class="report"><h3>Report card</h3>';
+  groups.forEach(([k,label,lead])=>{const rows=log.filter(r=>r.res===k);if(!rows.length)return;
+    h+=`<div class="rgroup ${k}"><div class="rhead"><span class="rdot"></span><b>${label}</b><span class="rcount">${rows.length}</span></div><p class="rlead">${lead}</p>`;
+    rows.forEach(r=>{h+=`<details class="ritem"${k==='miss'?' open':''}><summary>${r.it.q}</summary><div class="rbody">
+      ${k==='first'?`<p><b>Your answer:</b> ${r.said[r.said.length-1]}</p>`:`<p><b>You said:</b> ${r.said.join(' → ')}</p><p><b>Answer:</b> ${ans(r.it)}</p>`}
+      <p><b>${k==='first'?'Why it\'s right':'Why'}:</b> ${r.it.why}</p></div></details>`});
+    h+='</div>'});
+  return h+'</section>';
+}
+function finish(pass){
+  clearInterval(P.tick);
+  let xp=0,title,sub,tiles;
+  if(P.mode==='speed'){
+    const t=Math.round((Date.now()-P.t0)/1000);xp=P.correct*2;
+    const best=S.speedBest;if(!best||P.correct>best.c||(P.correct===best.c&&t<best.t))S.speedBest={c:P.correct,t};
+    title=P.correct>=9?'Reflex speed.':P.correct>=7?'Getting quick.':'Keep repping.';
+    sub=P.correct>=9?'That is the fluency you want in a live meeting.':'Use three and a half tens off the top, then check with cents-you-keep × shelf.';
+    tiles=[[P.correct+'/10','Correct'],[t+'s','Time'],['+'+xp,'XP']];
+  }else if(pass){
+    const perfect=P.hearts===3;xp=10+(perfect?5:0);
+    const prev=S.done[P.lesson.id]||0;S.done[P.lesson.id]=Math.max(prev,P.hearts);
+    title=perfect?'Perfect lesson.':'Lesson complete.';
+    sub=perfect?'No hearts lost. You could teach this one.':`${P.missed} miss${P.missed===1?'':'es'}. Replay later for a perfect run and bonus XP.`;
+    tiles=[[P.hearts+'/3','Hearts'],[P.missed,'Misses'],['+'+xp,'XP']];
+  }else{
+    xp=2;title='Out of hearts.';sub='Every miss here is one you won\'t make in the room. Run it again while it\'s fresh.';
+    tiles=[['0/3','Hearts'],[P.missed,'Misses'],['+'+xp,'XP']];
+  }
+  S.xp+=xp;bumpStreak();save();
+  const lesson=P.lesson,mode=P.mode;
+  app.innerHTML=`<div class="wrap"><div class="result"><div class="badge ${pass||mode==='speed'?'':'fail'}">${pass||mode==='speed'?ICON.star:ICON.heart}</div><h2>${title}</h2><p>${sub}</p>
+   <div class="tiles">${tiles.map(([v,l])=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+   <p style="font-size:14px">${ICON.flame.replace('<svg','<svg width="16" height="16" style="vertical-align:-3px;color:#E07A1F"')} ${S.streak}-day streak · Level ${level()}</p></div>${reportCard(P.log||[])}</div>
+   <div class="foot"><div class="footin"><button class="cta" id="cont">Continue</button><button class="ghost" id="again">${mode==='speed'?'Another speed round':'Retry with new numbers'}</button></div></div>`;
+  document.getElementById('cont').onclick=()=>{P=null;home()};
+  const a=document.getElementById('again');if(a)a.onclick=()=>mode==='speed'?startSpeed():startLesson(lesson);
+  window.scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
