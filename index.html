@@ -10,30 +10,26 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;-webkit-text-size-adjust:100%}
 img{max-width:100%}
 [hidden]{display:none!important}
 
-/* Layout: single mobile column; sticky stat bar, a zigzag lesson path per unit, full-screen lesson player with a bottom feedback sheet. */
+/* Layout: single mobile column; four tabs (Learn, Speed, Progress, Ranks) with a floating tab bar; full-screen lesson player with a bottom feedback sheet. Dark only. */
 :root{
-  --bg:#F3F6F4;--surface:#FFFFFF;--ink:#14231E;--muted:#5B6B65;--line:#D6DED9;
-  --brand:#0F6B4F;--brand-ink:#FFFFFF;--brand-soft:#DCEEE6;--accent:#E8B321;--accent-ink:#2A2000;
-  --good:#1F8F4E;--good-bg:#E3F5EA;--bad:#C0392B;--bad-bg:#FBE7E3;--locked:#CBD4D0;--shadow:#B9C6C0;
-  --display:"Bricolage Grotesque","Inter",system-ui,sans-serif;
-  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#0D0B1E;--surface:#1A1733;--card2:#24204A;--ink:#F2F0FF;--muted:#A49FD0;--line:#2E2A55;
+  --brand:#7A2CF5;--brand-ink:#FFFFFF;--brand-soft:#24204A;--accent:#C8FF5A;--accent-ink:#062019;
+  --orange:#FF7A45;--coral:#FF5E7E;--peach:#FFB36B;
+  --good:#2EE6A8;--good-bg:#0F2E2A;--bad:#FF5E7E;--bad-bg:#2A1030;--locked:#24204A;--shadow:#05040C;
+  --hot:radial-gradient(120% 90% at 0% 0%,#FFB36B 0%,#FF5E7E 45%,#7A2CF5 100%);
+  --lime:linear-gradient(150deg,#C8FF5A,#2EE6A8);
+  --display:"Sora",system-ui,sans-serif;
+  --body:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0E1513;--surface:#17211E;--ink:#E6EEEA;--muted:#93A39C;--line:#283531;
-  --brand:#34B489;--brand-ink:#06120E;--brand-soft:#173329;--accent:#F2C64B;--accent-ink:#2A2000;
-  --good:#4CC985;--good-bg:#12301F;--bad:#F07563;--bad-bg:#3A1915;--locked:#2E3A36;--shadow:#08100D;color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0E1513;--surface:#17211E;--ink:#E6EEEA;--muted:#93A39C;--line:#283531;
-  --brand:#34B489;--brand-ink:#06120E;--brand-soft:#173329;--accent:#F2C64B;--accent-ink:#2A2000;
-  --good:#4CC985;--good-bg:#12301F;--bad:#F07563;--bad-bg:#3A1915;--locked:#2E3A36;--shadow:#08100D;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -254,6 +250,143 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .smeter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .smeter i{display:block;height:100%;border-radius:99px}
 .smeter i.strong{background:var(--good)}.smeter i.mid{background:var(--accent)}.smeter i.weak{background:var(--bad)}
+
+/* ===== Glow theme: dark only. Gradient "hot" cards for heroes, lime for wins, coral for misses. ===== */
+body{font-size:15px}
+.wrap{padding-bottom:120px}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px}
+.gav{width:40px;height:40px;border-radius:50%;background:var(--orange);color:#1A0B05;display:grid;place-items:center;font-weight:800;font-size:17px;border:0;padding:0;flex:none}
+.gav svg{width:20px;height:20px}
+.gpills{display:flex;gap:8px}
+.gpill{background:var(--surface);border-radius:99px;padding:7px 12px;font:700 13px var(--mono);display:flex;gap:5px;align-items:center;font-variant-numeric:tabular-nums}
+.gpill svg{width:16px;height:16px}.gpill.f svg{color:var(--orange)}.gpill.b svg{color:var(--accent)}
+.greet{font-weight:300;font-size:clamp(26px,7.4vw,32px);line-height:1.14;margin:22px 0 18px;letter-spacing:-.01em;text-wrap:balance}
+.greet b{font-weight:700}
+.pgh{font-weight:700;font-size:26px;margin:22px 0 14px;letter-spacing:-.01em}
+.gcard{border-radius:28px;padding:18px;position:relative;overflow:hidden;background:var(--surface);border:0;color:var(--ink);text-align:left;width:100%;display:block}
+button.gcard{cursor:pointer}
+button.gcard:active{transform:scale(.99)}
+.gcard.hot{background:var(--hot);color:#1A0620}
+.gcard.lime{background:var(--lime);color:#062019}
+.gcap{font-size:12px;font-weight:600;opacity:.8;display:block}
+.gnum{font-weight:800;letter-spacing:-.03em;line-height:1;display:block}
+.gring{position:absolute;right:-44px;bottom:-44px;width:180px;height:180px;border-radius:50%;border:2px dashed rgba(26,6,32,.3);pointer-events:none}
+.upnext{min-height:176px}
+.upnext .gnum{font-size:30px;margin:16px 0 10px;max-width:78%}
+.upnext .go{position:absolute;right:16px;top:16px;background:#1A0620;color:#F2F0FF;border-radius:99px;padding:7px 14px;font-size:12px;font-weight:700}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.g2 .gcard{min-height:108px;padding:15px}
+.g2 .gnum{font-size:26px;margin:12px 0 4px;font-family:var(--mono)}
+.g2 .t{font-weight:700;font-size:15px;margin:12px 0 4px;display:block;line-height:1.2}
+.gnote{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 16px;border-radius:22px}
+.gnote b{display:block;font-size:14px}.gnote small{color:var(--muted);font-size:12px}
+.gnote .go{margin-left:auto;background:var(--ink);color:var(--bg);border-radius:99px;padding:7px 14px;font-size:12px;font-weight:700;flex:none}
+.unit{margin-top:28px}
+.unithead{background:none;color:var(--ink);padding:0 4px;border-radius:0}
+.unithead .eyebrow{color:var(--coral);opacity:1;letter-spacing:.1em;font-size:11px}
+.unithead h2{font-family:var(--display);font-size:20px;font-weight:700}
+.unithead .score{display:none}
+.path{display:grid;gap:10px;padding-block:12px 0}
+.node,.node:nth-child(n){width:100%;margin:0;background:var(--surface);border-radius:22px;padding:12px 14px;gap:12px}
+.disc{width:42px;height:42px;border-radius:14px;box-shadow:none;background:var(--card2);color:var(--ink)}
+.disc svg{width:20px;height:20px}
+.node.done .disc{background:var(--lime);color:#062019}
+.node.next{outline:2px solid var(--coral);outline-offset:0}
+.node.next .disc{background:var(--hot);color:#1A0620;outline:0}
+.node.locked{opacity:.45}.node.locked .disc{background:var(--card2);color:var(--muted);box-shadow:none}
+.node:active .disc{transform:none;box-shadow:none}
+.nlabel{flex:1;min-width:0}.nlabel b{font-size:14px}.nlabel small{font-size:12px}
+.node .go{background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:700;flex:none}
+.credit{color:var(--muted)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(528px,calc(100% - 28px));z-index:8;background:rgba(21,18,43,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;display:flex;justify-content:space-around;padding:8px 6px}
+.tabs button{background:none;border:0;display:grid;justify-items:center;gap:3px;font-size:10.5px;color:var(--muted);font-weight:600;padding:4px 10px;border-radius:14px}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-current="page"]{color:var(--ink)}.tabs button[aria-current="page"] svg{color:var(--coral)}
+.prog{height:10px;background:var(--card2)}.prog i{background:var(--hot)}
+.hearts{color:var(--coral)}.hearts .lost{color:var(--card2)}
+.kicker{color:var(--coral);letter-spacing:.12em}
+.qtext{font-family:var(--display);font-weight:600}
+.learn{background:var(--surface);border:0;border-radius:24px}
+.learn h3{font-weight:700}
+.tip{background:var(--card2)}
+.viz{background:var(--card2);border-radius:18px}
+.cell{border-radius:7px}
+.sw.ret,.sbar .ret{background:var(--orange);color:#1A0B05}
+.sw.you,.sbar .you{background:var(--brand)}
+.sbar .cogs{background:var(--line)}
+.ticks{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--card2) calc(10% - 2px) 10%)}
+.ledger td{border-bottom-color:var(--line)}.ledger tr.tot td{border-bottom-color:var(--ink)}
+.opt{background:var(--surface);border:2px solid transparent;border-radius:20px}
+.opt:hover{border-color:var(--line)}
+.opt.sel{border-color:var(--brand);background:#221A45}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.numrow{background:var(--surface);border:2px solid var(--line);border-radius:22px;font-size:28px}
+.numrow:focus-within{border-color:var(--brand)}
+.foot{background:var(--bg);border-top:0}
+.foot.ok,.foot.no{border-radius:30px 30px 0 0;border-top:2px solid}
+.foot.ok{background:var(--good-bg);border-color:var(--good)}
+.foot.no{background:var(--bad-bg);border-color:var(--bad)}
+.foot.ok .verdict{color:var(--good)}.foot.no .verdict{color:#FF8DA4}
+.foot.no .why{color:#F6D9E3}
+.cta{border-radius:99px;background:var(--ink);color:var(--bg);box-shadow:none;letter-spacing:0;text-transform:none;font-size:15px}
+.cta:active{transform:scale(.98);box-shadow:none}
+.cta[disabled]{background:var(--card2);color:var(--muted)}
+.foot.ok .cta{background:var(--good);color:#062019}
+.foot.no .cta{background:var(--coral);color:#2A0712}
+.back{border:0;background:var(--card2);border-radius:99px;text-transform:none;letter-spacing:0}
+.notesbtn{background:var(--card2);color:var(--ink)}
+.burst{height:230px;border-radius:32px;background:var(--hot);display:grid;place-items:center;position:relative;overflow:hidden;width:100%;color:#1A0620}
+.burst.fail{background:linear-gradient(160deg,#3A1530,#24204A)}
+.burst i{position:absolute;border-radius:50%;border:2px dashed rgba(26,6,32,.28)}
+.burst.fail i{border-color:rgba(255,94,126,.25)}
+.burst i.r1{width:300px;height:300px}.burst i.r2{width:190px;height:190px}
+.burst .medal{width:96px;height:96px;border-radius:50%;background:#1A0620;color:var(--accent);display:grid;place-items:center;position:relative;animation:pop .35s ease-out both}
+.burst.fail .medal{color:var(--coral)}
+.burst .medal svg{width:46px;height:46px}
+.result{padding-block:16px 8px;gap:14px}
+.result h2{font-size:28px;font-weight:700}
+.tiles .tile{border:0;background:var(--surface);border-radius:22px}
+.tiles.win .tile:first-child{background:var(--lime);color:#062019}.tiles.win .tile:first-child small{color:#0A3B2C}
+.gstreak{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:22px;background:var(--surface)}
+.gstreak svg{width:26px;height:26px;color:var(--orange);flex:none}
+.gstreak b{display:block;font-size:14px}.gstreak small{color:var(--muted);font-size:12px}
+.ritem{border:0;background:var(--surface)}.rgroup.miss .ritem{outline:2px solid var(--bad)}
+.pweek{padding:16px 18px;margin-top:16px}
+.pweek .gnum{font-size:48px;margin-top:6px}
+.wk2{display:flex;align-items:flex-end;gap:7px;height:92px;margin-top:10px}
+.wk2 div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.wk2 i{width:100%;border-radius:10px;background:rgba(26,6,32,.22);flex:none}
+.wk2 div.today i{background:#1A0620}
+.wk2 small{font-size:10px;font-weight:700;color:#1A0620}
+.wk2 em{font-style:normal;font-size:10px;font-weight:700;font-family:var(--mono);color:#1A0620;min-height:1.2em}
+.ptiles .ptile{border:0;border-radius:20px}
+.skill,.frow,.form,.pcard{border:0;border-radius:20px}
+.frow{border-bottom-width:0}
+.smeter{background:var(--card2)}
+.smeter i.strong{background:var(--lime)}.smeter i.mid{background:var(--peach)}.smeter i.weak{background:var(--coral)}
+.ftag.weak{background:var(--bad-bg);color:#FF8DA4}.ftag.mid{background:var(--card2);color:var(--peach)}.ftag.strong{background:var(--good-bg);color:var(--accent)}.ftag.none{background:var(--card2);color:var(--muted);border:0}
+.fgo{color:var(--ink)}
+.psec{margin-top:22px}
+.seg{display:flex;background:var(--surface);border-radius:99px;padding:4px;margin-bottom:6px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:99px;color:var(--muted);font-weight:700;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:22px 0 16px}
+.pod>div{display:grid;justify-items:center;gap:6px;width:96px;min-width:0}
+.pod .pa{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1A0620;font-size:20px}
+.pod .st{width:100%;border-radius:20px 20px 8px 8px;display:grid;place-items:center;font-weight:800;font-size:22px;color:#1A0620}
+.pod .nm{font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod em{font-style:normal;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.pod .p1 .pa,.pod .p1 .st{background:var(--lime)}.pod .p2 .pa,.pod .p2 .st{background:#C8C4F0}.pod .p3 .pa,.pod .p3 .st{background:var(--hot)}
+.pod .me .nm{color:var(--coral)}
+.board li{border:0;border-radius:18px}
+.board li.me{outline:2px solid var(--coral);background:#2A1638}
+.board .rk{font-family:var(--mono)}
+.form input{background:var(--card2);border:2px solid transparent;border-radius:14px}
+.form input:focus{border-color:var(--brand)}
+.switch{color:var(--peach)}
+.msg{background:var(--bad-bg);color:#FF8DA4}.msg.ok{background:var(--good-bg);color:var(--accent)}
+.avatar{background:var(--orange);color:#1A0B05}
 </style>
 </head>
 <body>
@@ -273,6 +406,9 @@ const ICON={
   book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg>',
   user:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0z"/></svg>',
   trophy:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></svg>',
+  thome:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>',
+  tchart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+  ttrophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>',
   timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>'
 };
 
@@ -281,7 +417,7 @@ const money=n=>'$'+n.toFixed(2);
 function tensViz(shelf,retailPct){
   const r=retailPct/10,ten=shelf/10;let cells='';
   for(let i=0;i<10;i++){const f=Math.min(1,Math.max(0,i+1-(10-r)));const youPct=(1-f)*100;
-    cells+=`<span class="cell" style="background:linear-gradient(90deg,var(--brand) ${youPct}%,var(--accent) ${youPct}%)"></span>`}
+    cells+=`<span class="cell" style="background:linear-gradient(90deg,var(--brand) ${youPct}%,var(--orange) ${youPct}%)"></span>`}
   const you=shelf*(100-retailPct)/100;
   return `<figure class="viz" aria-label="Shelf ${money(shelf)} split into ten blocks of ${money(ten)}: you get ${money(you)}, retailer keeps ${money(shelf-you)}">
    <div class="vizhead"><span>Shelf ${money(shelf)}</span><span>each block = 10% = ${money(ten)}</span></div>
@@ -527,6 +663,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 async function pushCloud(){
   if(!sb||!ME||!ME.name)return;const now=new Date().toISOString();
   try{await Promise.all([sb.from('progress').upsert({id:ME.id,state:S,updated_at:now}),sb.from('profiles').update({xp:Math.min(S.xp,1000000),updated_at:now}).eq('id',ME.id)])}catch(e){}
+  try{await sb.from('profiles').update({week_xp:Math.min(weekXp(),1000000),week_start:isoDate(weekStart())}).eq('id',ME.id)}catch(e){}
 }
 const dayNum=d=>d?new Date(d.replace(/-/g,'/')).getTime():0;
 function mergeState(a,b){ // keep the best of two progress records
@@ -561,13 +698,13 @@ async function nameTaken(name){
 async function initAccount(){
   if(!sb)return;
   try{const {data}=await sb.auth.getSession();await loadAccount(data.session)}catch(e){}
-  if(!P&&!document.querySelector('.review'))home();
+  if(!P&&!document.querySelector('.review'))show();
 }
 function overlay(title){
   const ov=document.createElement('div');ov.className='review';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',title);
   ov.innerHTML=`<div class="wrap"><div class="revhead"><h2>${title}</h2><button class="back" data-close>Close</button></div><div class="ovbody"></div></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
-  const close=()=>{ov.remove();document.body.style.overflow='';if(!P)home()};
+  const close=()=>{ov.remove();document.body.style.overflow='';if(!P)show()};
   ov.querySelector('[data-close]').onclick=close;ov.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   return {ov,body:ov.querySelector('.ovbody'),close};
 }
@@ -591,7 +728,7 @@ function openAccount(mode){
       <p>Your progress saves to your account automatically, so you can pick up on any device.</p>
       <button class="cta" id="toBoard">See the leaderboard</button><button class="ghost" id="out">Sign out</button></div>`;
     body.querySelector('.nm').textContent=ME.name;body.querySelector('.em').textContent=ME.email||'';
-    body.querySelector('#toBoard').onclick=()=>{document.querySelector('.review').remove();openBoard()};
+    body.querySelector('#toBoard').onclick=()=>{document.querySelector('.review').remove();document.body.style.overflow='';show('ranks')};
     body.querySelector('#out').onclick=async()=>{clearTimeout(pushT);await pushCloud();try{await sb.auth.signOut()}catch(e){}
       ME=null;S=blankState();save();close()};
     return;
@@ -634,83 +771,6 @@ function openAccount(mode){
     }catch(err){msg(err.message||'Something went wrong. Try again.');busy(b,false,label)}
   };
 }
-async function openBoard(){
-  const {body}=overlay('Leaderboard');
-  if(!sb){body.innerHTML=`<div class="form"><p>The leaderboard isn't available right now.</p></div>`;return}
-  body.innerHTML=`<p class="rlead">Loading…</p>`;
-  const {data,error}=await sb.from('profiles').select('id,display_name,xp').order('xp',{ascending:false}).order('updated_at',{ascending:true}).limit(50);
-  if(error){body.innerHTML=`<div class="form"><p>Couldn't load the leaderboard. Check your connection and try again.</p></div>`;return}
-  const row=(r,rank)=>`<li class="${ME&&r.id===ME.id?'me':''}"><span class="rk">${rank}</span><span class="nm">${esc(r.display_name)}${ME&&r.id===ME.id?' (you)':''}</span><span class="px">${r.xp} XP</span></li>`;
-  let h=data.length?`<ol class="board">${data.map((r,i)=>row(r,i+1)).join('')}</ol>`:`<div class="form"><p>No one's on the board yet. Finish a lesson while signed in to take first place.</p></div>`;
-  if(ME&&ME.name&&!data.some(r=>r.id===ME.id)){
-    const {count}=await sb.from('profiles').select('id',{count:'exact',head:true}).gt('xp',S.xp);
-    h+=`<ol class="board" style="margin-top:8px">${row({id:ME.id,display_name:ME.name,xp:S.xp},(count||0)+1)}</ol>`;
-  }
-  if(!ME||!ME.name)h+=`<div class="form" style="margin-top:6px"><p>${ME?'Pick a display name to join the board.':'Create a free account to get on the board and keep your progress on any device.'}</p><button class="cta" id="join">${ME?'Pick a name':'Join the leaderboard'}</button></div>`;
-  body.innerHTML=h;
-  const j=body.querySelector('#join');if(j)j.onclick=()=>openAccount();
-}
-
-/* ---------- PROGRESS / ASSESSMENT PAGE ----------
-   Accuracy = (right first try + half credit for right after a hint) / answers graded. */
-const acc=s=>{const n=(s.first||0)+(s.hint||0)+(s.miss||0);return n?((s.first||0)+0.5*(s.hint||0))/n:null};
-const grade=a=>a==null?['none','Not started']:a>=.85?['strong','Strong']:a>=.65?['mid','Getting there']:['weak','Needs work'];
-const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-function weekChart(){
-  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({d,xp:(S.daily||{})[dayKey(d)]||0})}
-  const max=Math.max(20,...days.map(x=>x.xp)),total=days.reduce((a,x)=>a+x.xp,0);
-  const bars=days.map((x,i)=>`<div class="wkcol${i===6?' today':''}"><span class="wkv">${x.xp||''}</span><span class="wkbar" style="height:${Math.max(x.xp?6:2,x.xp/max*100)}%"></span><span class="wkd">${'SMTWTFS'[x.d.getDay()]}</span></div>`).join('');
-  return `<section class="pcard"><div class="phead"><h3>XP, last 7 days</h3><b class="mono">${total} XP</b></div>
-    <div class="wk" role="img" aria-label="XP per day for the last 7 days: ${days.map(x=>x.xp).join(', ')}">${bars}</div></section>`;
-}
-function openProfile(){
-  const o=document.querySelector('.review');if(o)o.remove();
-  const {body,close}=overlay('Your progress');
-  const st=S.stats||{},lessons=allLessons;
-  const tot={first:0,hint:0,miss:0};Object.values(st).forEach(s=>{tot.first+=s.first||0;tot.hint+=s.hint||0;tot.miss+=s.miss||0});
-  const overall=acc(tot),doneN=lessons.filter(l=>S.done[l.id]).length,perfect=lessons.filter(l=>S.done[l.id]===3).length;
-  const name=ME&&ME.name?ME.name:'Guest';
-  // Unit strength: pooled answers across the unit's lessons.
-  const units=UNITS.map(u=>{const p={first:0,hint:0,miss:0};u.lessons.forEach(l=>{const s=st[l.id];if(s){p.first+=s.first||0;p.hint+=s.hint||0;p.miss+=s.miss||0}});
-    return {u,a:acc(p),done:u.lessons.filter(l=>S.done[l.id]).length,n:u.lessons.length}});
-  // Focus list: weakest played lessons, then lessons not reviewed in 14+ days, then the next new lesson.
-  const nowD=dayNum(today()),focus=[];
-  lessons.map(l=>({l,s:st[l.id],a:st[l.id]?acc(st[l.id]):null})).filter(x=>x.a!=null&&x.a<.85).sort((x,y)=>x.a-y.a).slice(0,3)
-    .forEach(x=>focus.push({l:x.l,why:`${Math.round(x.a*100)}% accuracy over ${x.s.runs} run${x.s.runs===1?'':'s'}`,tag:grade(x.a)}));
-  if(focus.length<3)lessons.filter(l=>S.done[l.id]&&st[l.id]&&!focus.some(f=>f.l===l)&&(nowD-dayNum(st[l.id].last))/864e5>=14).slice(0,3-focus.length)
-    .forEach(l=>focus.push({l,why:`Last practiced ${Math.round((nowD-dayNum(st[l.id].last))/864e5)} days ago`,tag:['mid','Review']}));
-  if(focus.length<3){const nx=UNITS.map(u=>u.lessons.find((l,i)=>!S.done[l.id]&&(i===0||S.done[u.lessons[i-1].id]))).filter(Boolean)[0];
-    if(nx&&!focus.some(f=>f.l===nx))focus.push({l:nx,why:'Your next new lesson',tag:['none','New']})}
-  const sb_=S.speedBest;
-  const tiles=[[S.xp,'Total XP'],[liveStreak()+(liveStreak()===1?' day':' days'),'Streak'],[`${doneN}/${lessons.length}`,'Lessons done'],
-    [perfect,'Perfect lessons'],[overall==null?'—':Math.round(overall*100)+'%','Accuracy'],[sb_?`${sb_.c}/10 · ${sb_.t}s`:'—','Best speed round']];
-  body.innerHTML=`
-   <section class="pcard who"><span class="avatar" aria-hidden="true">${esc(name.charAt(0).toUpperCase())}</span>
-     <div><h3 class="pname"></h3><p class="psub">Level ${level()} · <span id="rank">${ME&&ME.name?'Ranking…':'Not on the leaderboard yet'}</span></p></div></section>
-   ${ME&&ME.name?'':`<button class="cta" id="pjoin">${ME?'Pick a display name':'Create a free account to save this'}</button>`}
-   ${weekChart()}
-   <button class="cta lead" id="plead">${ICON.trophy.replace('<svg','<svg width="20" height="20" style="vertical-align:-4px;margin-right:6px"')}Leaderboard</button>
-   <section><h3 class="ptitle">Statistics</h3><div class="ptiles">${tiles.map(([v,l])=>`<div class="ptile"><b>${v}</b><small>${l}</small></div>`).join('')}</div></section>
-   <section><h3 class="ptitle">Work on next</h3>
-     ${focus.length?`<div class="focus">${focus.map((f,i)=>`<button class="frow" data-i="${i}"><span class="ftag ${f.tag[0]}">${f.tag[1]}</span><span class="ftxt"><b>${f.l.name}</b><small>${f.why}</small></span><span class="fgo">Practice</span></button>`).join('')}</div>`
-       :`<div class="form"><p>Nothing flagged. Every lesson you've played is at 85% or better. Try a speed round to stay sharp.</p></div>`}</section>
-   <section><h3 class="ptitle">Strength by topic</h3><div class="skills">${units.map(x=>{const g=grade(x.a);return `<div class="skill">
-      <div class="srow1"><b>${x.u.name}</b><span class="ftag ${g[0]}">${g[1]}</span></div>
-      <div class="smeter" role="img" aria-label="${x.u.name}: ${x.a==null?'not started':Math.round(x.a*100)+'% accuracy'}"><i class="${g[0]}" style="width:${x.a==null?0:Math.round(x.a*100)}%"></i></div>
-      <small>${x.a==null?'No answers yet':Math.round(x.a*100)+'% accuracy'} · ${x.done}/${x.n} lessons done</small></div>`}).join('')}</div></section>
-   <p class="rlead">Accuracy counts a right-first-try answer as full credit and a right-after-hint answer as half. Lesson history starts from your first lesson after this update.</p>
-   ${ME?`<button class="ghost" id="pout">Sign out${ME.email?' ('+esc(ME.email)+')':''}</button>`:''}`;
-  body.querySelector('.pname').textContent=name;
-  const go=l=>{document.querySelector('.review').remove();document.body.style.overflow='';startLesson(l)};
-  body.querySelectorAll('.frow').forEach(b=>b.onclick=()=>go(focus[+b.dataset.i].l));
-  body.querySelector('#plead').onclick=()=>{document.querySelector('.review').remove();openBoard()};
-  const pj=body.querySelector('#pjoin');if(pj)pj.onclick=()=>openAccount();
-  const po=body.querySelector('#pout');if(po)po.onclick=async()=>{clearTimeout(pushT);await pushCloud();try{await sb.auth.signOut()}catch(e){}ME=null;S=blankState();save();close()};
-  if(sb&&ME&&ME.name){(async()=>{try{
-    const [a,b]=await Promise.all([sb.from('profiles').select('id',{count:'exact',head:true}).gt('xp',S.xp),sb.from('profiles').select('id',{count:'exact',head:true})]);
-    const r=document.getElementById('rank');if(r&&a.count!=null&&b.count)r.textContent=`Rank #${a.count+1} of ${b.count}`;
-  }catch(e){}})()}
-}
 function bumpStreak(){const t=today();if(S.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.streak=(S.last===ys)?S.streak+1:1;S.last=t}
 function liveStreak(){if(!S.last)return 0;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();return(S.last===today()||S.last===ys)?S.streak:0}
 const level=()=>Math.floor(S.xp/100)+1;
@@ -718,43 +778,163 @@ const level=()=>Math.floor(S.xp/100)+1;
 const app=document.getElementById('app');
 const allLessons=UNITS.flatMap(u=>u.lessons);
 
-/* ---------- HOME ---------- */
+/* ---------- TABS & SHARED PIECES ----------
+   Four tabs (Learn, Speed, Progress, Ranks) share a top bar and a floating tab bar.
+   The lesson player and results screen take over the whole screen with no tab bar. */
+let TAB='learn',BOARD='week';
+const TABS=[['learn','Learn','thome'],['speed','Speed','timer'],['progress','Progress','tchart'],['ranks','Ranks','ttrophy']];
+function show(tab){if(tab)TAB=tab;P=null;({learn:home,speed:speedPage,progress:progressPage,ranks:ranksPage}[TAB]||home)()}
+function mount(html){
+  app.innerHTML=`<div class="wrap">${html}</div><nav class="tabs" aria-label="Sections">${TABS.map(([k,l,ic])=>`<button data-tab="${k}"${TAB===k?' aria-current="page"':''}>${ICON[ic]}<span>${l}</span></button>`).join('')}</nav>`;
+  app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+  const m=document.getElementById('me');if(m)m.onclick=()=>openAccount();
+  window.scrollTo(0,0);
+}
+function topbar(){const n=ME&&ME.name?ME.name:'';
+  return `<header class="gtop"><button class="gav" id="me" aria-label="${n?'Your account':'Sign in or create an account'}">${n?esc(n.charAt(0).toUpperCase()):ICON.user}</button>
+  <div class="gpills"><span class="gpill f" title="Day streak">${ICON.flame}${liveStreak()}</span><span class="gpill b" title="Total XP">${ICON.bolt}${S.xp}</span></div></header>`}
+const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const acc=s=>{const n=(s.first||0)+(s.hint||0)+(s.miss||0);return n?((s.first||0)+0.5*(s.hint||0))/n:null}; // first try = full credit, after hint = half
+const grade=a=>a==null?['none','Not started']:a>=.85?['strong','Strong']:a>=.65?['mid','Getting there']:['weak','Needs work'];
+function unitStrength(){const st=S.stats||{};return UNITS.map(u=>{const p={first:0,hint:0,miss:0};
+  u.lessons.forEach(l=>{const s=st[l.id];if(s){p.first+=s.first||0;p.hint+=s.hint||0;p.miss+=s.miss||0}});
+  return {u,a:acc(p),done:u.lessons.filter(l=>S.done[l.id]).length,n:u.lessons.length}})}
+function nextLesson(){for(const u of UNITS)for(let i=0;i<u.lessons.length;i++){const l=u.lessons[i];if(!S.done[l.id]&&(i===0||S.done[u.lessons[i-1].id]))return l}return null}
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d} // Monday
+const isoDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function weekXp(){const ws=weekStart().getTime();let t=0;for(const k in (S.daily||{}))if(dayNum(k)>=ws)t+=S.daily[k];return t}
+const joinCard=()=>ME&&ME.name?'':`<button class="gcard gnote" id="join"><div><b>${ME?'Pick a display name':'Save your progress'}</b><small>${ME?'Finish setting up to join the leaderboard':'Free account · any device · get ranked'}</small></div><span class="go">${ME?'Finish':'Join'}</span></button>`;
+function wireJoin(){const j=document.getElementById('join');if(j)j.onclick=()=>openAccount()}
+
+/* ---------- LEARN (HOME) ---------- */
 function home(){
+  TAB='learn';
   const total=allLessons.length,doneN=allLessons.filter(l=>S.done[l.id]).length;
-  let nextId=null;
-  let h=`<div class="wrap">${statbar()}
-  <section class="hero"><h1>Stay sharp on the numbers behind consumer brands.</h1>
-   <p>Five-minute drills on CPG finance: the P&amp;L waterfall, gross margin, working capital, cap tables and equity. New numbers every run.</p>
-   <div class="levelrow"><b style="color:var(--ink)">Level ${level()}</b><div class="lvlbar"><i style="width:${S.xp%100}%"></i></div><span>${doneN}/${total} lessons</span></div>
-   <button class="speedcard" id="speed"><span class="ic">${ICON.timer}</span><span><b>Margin speed round</b><small>10 random retailer-margin reps${S.speedBest?` · best ${S.speedBest.c}/10 in ${S.speedBest.t}s`:''}</small></span></button>
-   <button class="speedcard" id="board"><span class="ic trophy">${ICON.trophy}</span><span><b>Leaderboard</b><small>${ME&&ME.name?`Playing as ${esc(ME.name)} · progress saved to your account`:'Create a free account to save progress and get ranked'}</small></span></button>
-  </section>`;
+  const nx=nextLesson(),nu=nx&&UNITS.find(u=>u.lessons.includes(nx));
+  const weak=unitStrength().filter(x=>x.a!=null&&x.a<.85).sort((a,b)=>a.a-b.a)[0];
+  const hr=new Date().getHours(),hello=hr<12?'Morning':hr<18?'Afternoon':'Evening';
+  const lines=['Margins are waiting.','Know your net before they ask.','Five minutes. Sharper numbers.','The waterfall won\'t learn itself.'];
+  const line=lines[Math.floor(Date.now()/864e5)%lines.length];
+  let h=topbar()+`<h1 class="greet">${hello}${ME&&ME.name?', <b class="gname"></b>':'.'}<br>${line}</h1>`;
+  h+=nx?`<button class="gcard hot upnext" id="upnext"><span class="gcap">Up next · ${nu.name}</span><span class="gnum">${nx.name}</span><span class="gcap">${nx.sub}</span><span class="go">Start</span><span class="gring"></span></button>`
+       :`<div class="gcard hot upnext"><span class="gcap">All ${total} lessons done</span><span class="gnum">Replay for perfect runs</span><span class="gring"></span></div>`;
+  h+=`<div class="g2"><button class="gcard lime" id="speed"><span class="gcap">Speed round</span><span class="gnum">${S.speedBest?S.speedBest.c+'/10':'Go'}</span><span class="gcap">${S.speedBest?'best · '+S.speedBest.t+'s':'10 quick margin reps'}</span></button>
+    ${weak?`<button class="gcard" id="weak"><span class="gcap" style="color:var(--muted);opacity:1">Weakest topic</span><span class="t">${weak.u.name}</span><span class="gcap" style="color:var(--coral);opacity:1">${Math.round(weak.a*100)}% accuracy</span></button>`
+      :`<div class="gcard"><span class="gcap" style="color:var(--muted);opacity:1">Lessons</span><span class="gnum">${doneN}/${total}</span><span class="gcap" style="color:var(--muted);opacity:1">Level ${level()}</span></div>`}</div>`;
+  h+=joinCard();
   UNITS.forEach((u,ui)=>{
     h+=`<section class="unit"><div class="unithead"><span class="eyebrow">Unit ${ui+1} · ${u.score}</span><h2>${u.name}</h2></div><div class="path">`;
     u.lessons.forEach((l,i)=>{
-      const done=!!S.done[l.id];const open=i===0||S.done[u.lessons[i-1].id];
-      let cls=done?'done':open?'':'locked';
-      if(!done&&open&&!nextId){nextId=l.id;cls+=' next'}
-      const ic=done?ICON.check:open?ICON.star:ICON.lock;
-      h+=`<button class="node ${cls}" data-l="${l.id}" ${open?'':'aria-disabled="true"'}><span class="disc">${ic}</span><span class="nlabel"><b>${l.name}</b><small>${done?(S.done[l.id]===3?'Perfect':'Done')+' · replay':l.sub}</small></span></button>`;
+      const done=!!S.done[l.id],open=i===0||S.done[u.lessons[i-1].id],isNext=nx&&l.id===nx.id;
+      const cls=(done?'done':open?'':'locked')+(isNext?' next':'');
+      const ic=done?ICON.check:open?`<b style="font-size:13px">${String(i+1).padStart(2,'0')}</b>`:ICON.lock;
+      h+=`<button class="node ${cls}" data-l="${l.id}" ${open?'':'aria-disabled="true"'}><span class="disc">${ic}</span><span class="nlabel"><b>${l.name}</b><small>${done?(S.done[l.id]===3?'Perfect':'Done')+' · replay':l.sub}</small></span>${isNext?'<span class="go">Start</span>':''}</button>`;
     });
     h+=`</div></section>`;
   });
-  h+=`<footer class="credit"><p>Built by Jake Sloan to stay sharp on CPG finance, and shared for anyone who wants the reps.</p><p>For practice and education only. Examples are simplified and are not financial, legal or tax advice.</p><button class="ghost" id="reset">Reset progress</button></footer></div>`;
-  app.innerHTML=h;
+  h+=`<footer class="credit"><p>Built by Jake Sloan to stay sharp on CPG finance, and shared for anyone who wants the reps.</p><p>For practice and education only. Examples are simplified and are not financial, legal or tax advice.</p><button class="ghost" id="reset">Reset progress</button></footer>`;
+  mount(h);
+  const gn=app.querySelector('.gname');if(gn)gn.textContent=ME.name+'.';
   app.querySelectorAll('.node').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked'))return;startLesson(allLessons.find(x=>x.id===b.dataset.l))});
+  const un=document.getElementById('upnext');if(un)un.onclick=()=>startLesson(nx);
   document.getElementById('speed').onclick=startSpeed;
-  document.getElementById('board').onclick=openBoard;
-  document.getElementById('acct').onclick=openProfile;
+  const wk=document.getElementById('weak');if(wk)wk.onclick=()=>show('progress');
+  wireJoin();
   const r=document.getElementById('reset');let armed=false;
   r.onclick=()=>{if(!armed){armed=true;r.textContent='Tap again to erase all XP and progress';setTimeout(()=>{armed=false;r.textContent='Reset progress'},4000);return}S=blankState();save();home()};
-  if(nextId){const n=app.querySelector(`[data-l="${nextId}"]`);}
-  window.scrollTo(0,0);
 }
-function statbar(){return `<header class="bar"><span class="brandmark"><span style="color:var(--brand);display:flex;width:22px">${ICON.wf}</span>Waterfall</span>
- <span class="stat streak" title="Day streak">${ICON.flame}<span>${liveStreak()}</span></span>
- <span class="stat xp" title="Total XP">${ICON.bolt}<span>${S.xp}</span></span>
- <button class="acct${ME&&ME.name?' on':''}" id="acct" aria-label="Your progress" title="Your progress">${ICON.user}</button></header>`}
+
+/* ---------- SPEED ---------- */
+function speedPage(){
+  TAB='speed';const b=S.speedBest,runs=(S.stats.speed&&S.stats.speed.runs)||0;
+  mount(`${topbar()}<h1 class="pgh">Speed round</h1>
+   <div class="gcard lime" style="padding:22px"><span class="gcap">Personal best</span><span class="gnum" style="font-size:64px;margin:14px 0 8px;font-family:var(--mono)">${b?b.c+'/10':'—'}</span><span class="gcap">${b?b.t+' seconds'+(runs?' · '+runs+' run'+(runs===1?'':'s'):''):'No runs yet'}</span></div>
+   <div class="gcard" style="margin-top:12px"><b style="display:block;font-size:15px;margin-bottom:6px">How it works</b><p style="margin:0;color:var(--muted);font-size:14px">Ten random shelf prices and retailer margins. Type what the retailer pays you, as fast as you can. 2 XP for each answer right on the first try.</p></div>
+   <button class="cta" id="go" style="margin-top:16px">Start speed round</button>`);
+  document.getElementById('go').onclick=startSpeed;
+}
+
+/* ---------- PROGRESS ---------- */
+function progressPage(){
+  TAB='progress';
+  const st=S.stats||{},lessons=allLessons;
+  const tot={first:0,hint:0,miss:0};lessons.forEach(l=>{const s=st[l.id];if(s){tot.first+=s.first||0;tot.hint+=s.hint||0;tot.miss+=s.miss||0}});
+  const overall=acc(tot),doneN=lessons.filter(l=>S.done[l.id]).length,perfect=lessons.filter(l=>S.done[l.id]===3).length;
+  const name=ME&&ME.name?ME.name:'Guest',units=unitStrength();
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({d,xp:(S.daily||{})[dayKey(d)]||0})}
+  const max=Math.max(20,...days.map(x=>x.xp)),wkT=days.reduce((a,x)=>a+x.xp,0);
+  let prev=0;for(let i=13;i>=7;i--){const d=new Date();d.setDate(d.getDate()-i);prev+=(S.daily||{})[dayKey(d)]||0}
+  const delta=prev?Math.round((wkT-prev)/prev*100):null;
+  // Focus list: weakest played lessons, then lessons not practiced in 14+ days, then the next new lesson.
+  const nowD=dayNum(today()),focus=[];
+  lessons.map(l=>({l,s:st[l.id],a:st[l.id]?acc(st[l.id]):null})).filter(x=>x.a!=null&&x.a<.85).sort((x,y)=>x.a-y.a).slice(0,3)
+    .forEach(x=>focus.push({l:x.l,why:`${Math.round(x.a*100)}% accuracy over ${x.s.runs} run${x.s.runs===1?'':'s'}`,tag:grade(x.a)}));
+  if(focus.length<3)lessons.filter(l=>S.done[l.id]&&st[l.id]&&!focus.some(f=>f.l===l)&&(nowD-dayNum(st[l.id].last))/864e5>=14).slice(0,3-focus.length)
+    .forEach(l=>focus.push({l,why:`Last practiced ${Math.round((nowD-dayNum(st[l.id].last))/864e5)} days ago`,tag:['mid','Review']}));
+  const nx=nextLesson();if(focus.length<3&&nx&&!focus.some(f=>f.l===nx))focus.push({l:nx,why:'Your next new lesson',tag:['none','New']});
+  const b=S.speedBest;
+  const tiles=[[liveStreak()+(liveStreak()===1?' day':' days'),'Streak'],[perfect,'Perfect lessons'],[S.xp,'Total XP'],[b?`${b.c}/10 · ${b.t}s`:'—','Best speed round']];
+  mount(`<header class="gtop"><div style="display:flex;gap:12px;align-items:center;min-width:0"><button class="gav" id="me" style="width:52px;height:52px;font-size:22px" aria-label="${ME&&ME.name?'Your account':'Sign in or create an account'}">${ME&&ME.name?esc(name.charAt(0).toUpperCase()):ICON.user}</button>
+     <div style="min-width:0"><b class="pname" style="font-size:19px;display:block"></b><div class="psub">Level ${level()} · <span id="rank">${ME&&ME.name?'Ranking…':'Not ranked yet'}</span></div></div></div></header>
+   ${joinCard()}
+   <section class="gcard hot pweek"><div style="display:flex;justify-content:space-between;gap:8px"><span class="gcap">XP, last 7 days</span><span class="gcap">${delta==null?'':(delta>=0?'+':'')+delta+'% vs prior week'}</span></div>
+     <span class="gnum">${wkT}</span>
+     <div class="wk2" role="img" aria-label="XP per day for the last 7 days: ${days.map(x=>x.xp).join(', ')}">${days.map((x,i)=>`<div class="${i===6?'today':''}"><em>${x.xp||''}</em><i style="height:${Math.max(4,Math.round(x.xp/max*52))}px"></i><small>${'SMTWTFS'[x.d.getDay()]}</small></div>`).join('')}</div></section>
+   <div class="g2"><div class="gcard lime"><span class="gcap">Accuracy</span><span class="gnum">${overall==null?'—':Math.round(overall*100)+'%'}</span><span class="gcap">${overall==null?'Play a lesson':'first-try weighted'}</span></div>
+     <div class="gcard"><span class="gcap" style="color:var(--muted);opacity:1">Lessons</span><span class="gnum">${doneN}/${lessons.length}</span><span class="gcap" style="color:var(--muted);opacity:1">done</span></div></div>
+   <section class="psec"><h3 class="ptitle">Work on next</h3>
+     ${focus.length?`<div class="focus">${focus.map((f,i)=>`<button class="frow" data-i="${i}"><span class="ftag ${f.tag[0]}">${f.tag[1]}</span><span class="ftxt"><b>${f.l.name}</b><small>${f.why}</small></span><span class="fgo">Practice</span></button>`).join('')}</div>`
+       :`<div class="form"><p>Nothing flagged. Every lesson you've played is at 85% or better. Try a speed round to stay sharp.</p></div>`}</section>
+   <section class="psec"><h3 class="ptitle">Strength by topic</h3><div class="skills">${units.map(x=>{const g=grade(x.a);return `<div class="skill">
+      <div class="srow1"><b>${x.u.name}</b><span class="ftag ${g[0]}">${x.a==null?g[1]:Math.round(x.a*100)+'%'}</span></div>
+      <div class="smeter" role="img" aria-label="${x.u.name}: ${x.a==null?'not started':Math.round(x.a*100)+'% accuracy'}"><i class="${g[0]}" style="width:${x.a==null?0:Math.round(x.a*100)}%"></i></div>
+      <small>${x.a==null?'No answers yet':g[1]} · ${x.done}/${x.n} lessons done</small></div>`}).join('')}</div></section>
+   <section class="psec"><h3 class="ptitle">Statistics</h3><div class="ptiles">${tiles.map(([v,l])=>`<div class="ptile"><b>${v}</b><small>${l}</small></div>`).join('')}</div></section>
+   <p class="rlead" style="margin-top:18px">Accuracy counts a right-first-try answer as full credit and a right-after-hint answer as half. 85% and up is strong; under 65% needs work.</p>
+   ${ME?`<button class="ghost" id="pout">Sign out${ME.email?' ('+esc(ME.email)+')':''}</button>`:''}`);
+  app.querySelector('.pname').textContent=name;
+  app.querySelectorAll('.frow').forEach(b=>b.onclick=()=>startLesson(focus[+b.dataset.i].l));
+  wireJoin();
+  const po=document.getElementById('pout');if(po)po.onclick=async()=>{clearTimeout(pushT);await pushCloud();try{await sb.auth.signOut()}catch(e){}ME=null;S=blankState();save();show()};
+  if(sb&&ME&&ME.name){(async()=>{try{
+    const [a,c]=await Promise.all([sb.from('profiles').select('id',{count:'exact',head:true}).gt('xp',S.xp),sb.from('profiles').select('id',{count:'exact',head:true})]);
+    const r=document.getElementById('rank');if(r&&a.count!=null&&c.count)r.textContent=`Rank #${a.count+1} of ${c.count}`;
+  }catch(e){}})()}
+}
+
+/* ---------- RANKS ---------- */
+async function ranksPage(){
+  TAB='ranks';const wk=BOARD==='week';
+  mount(`${topbar()}<h1 class="pgh">Leaderboard</h1>
+   <div class="seg" role="group" aria-label="Time range"><button data-m="week" aria-pressed="${wk}">This week</button><button data-m="all" aria-pressed="${!wk}">All time</button></div>
+   <div id="bd"><p class="rlead" style="margin-top:16px">Loading…</p></div>`);
+  app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{BOARD=b.dataset.m;ranksPage()});
+  const bd=document.getElementById('bd');
+  if(!sb){bd.innerHTML=`<div class="form" style="margin-top:12px"><p>The leaderboard isn't available right now.</p></div>`;return}
+  const col=wk?'week_xp':'xp';
+  let q=sb.from('profiles').select('id,display_name,'+col).order(col,{ascending:false}).order('updated_at',{ascending:true}).limit(50);
+  if(wk)q=q.eq('week_start',isoDate(weekStart())).gt('week_xp',0);
+  const {data,error}=await q;
+  if(TAB!=='ranks'||!document.getElementById('bd'))return;
+  if(error){bd.innerHTML=`<div class="form" style="margin-top:12px"><p>${wk?"Weekly rankings aren't switched on yet. Check All time.":"Couldn't load the leaderboard. Check your connection and try again."}</p></div>`;return}
+  const isMe=r=>ME&&r.id===ME.id;
+  const rows=data.map(r=>({id:r.id,name:r.display_name,x:r[col]}));
+  const pod=[1,0,2].filter(i=>rows[i]).map(i=>({r:rows[i],p:i+1}));
+  let h='';
+  if(rows.length){
+    h+=`<div class="pod">${pod.map(({r,p})=>`<div class="p${p}${isMe(r)?' me':''}"><span class="pa">${esc((r.name||'?').charAt(0).toUpperCase())}</span><span class="nm">${isMe(r)?'You':esc(r.name)}</span><em>${r.x} XP</em><span class="st" style="height:${[0,104,74,56][p]}px">${p}</span></div>`).join('')}</div>`;
+    if(rows.length>3)h+=`<ol class="board">${rows.slice(3).map((r,i)=>`<li class="${isMe(r)?'me':''}"><span class="rk">${i+4}</span><span class="nm">${esc(r.name)}${isMe(r)?' (you)':''}</span><span class="px">${r.x} XP</span></li>`).join('')}</ol>`;
+  }else h+=`<div class="form" style="margin-top:12px"><p>${wk?"No one's scored this week yet. Finish a lesson while signed in to take first place.":"No one's on the board yet. Finish a lesson while signed in to take first place."}</p></div>`;
+  if(ME&&ME.name&&!rows.some(isMe)){
+    const mine=wk?weekXp():S.xp;
+    let cq=sb.from('profiles').select('id',{count:'exact',head:true}).gt(col,mine);if(wk)cq=cq.eq('week_start',isoDate(weekStart()));
+    const {count}=await cq;
+    h+=`<ol class="board" style="margin-top:8px"><li class="me"><span class="rk">${(count||0)+1}</span><span class="nm">${esc(ME.name)} (you)</span><span class="px">${mine} XP</span></li></ol>`;
+  }
+  if(!(ME&&ME.name))h+=`<div class="form" style="margin-top:12px"><p>${ME?'Pick a display name to join the board.':'Create a free account to get on the board and keep your progress on any device.'}</p><button class="cta" id="join2">${ME?'Pick a name':'Join the leaderboard'}</button></div>`;
+  bd.innerHTML=h;
+  const j=document.getElementById('join2');if(j)j.onclick=()=>openAccount();
+}
 
 /* ---------- LESSON PLAYER ---------- */
 let P=null;
@@ -791,7 +971,7 @@ function render(){
    <div class="foot" id="foot"><div class="footin"><div id="fb" hidden></div><div class="btnrow">${it.t==='learn'&&P.seen&&P.seen.length?'<button class="back" id="back">Back</button>':''}<button class="cta" id="go" ${it.t==='learn'?'':'disabled'}>${it.t==='learn'?'Got it':'Check'}</button></div></div></div>`;
   const nb=document.getElementById('notes');if(nb)nb.onclick=()=>openNotes(notes);
   const bb=document.getElementById('back');if(bb)bb.onclick=()=>{P.queue.unshift(P.seen.pop());P.cleared--;render();window.scrollTo(0,0)};
-  document.getElementById('quit').onclick=()=>{clearInterval(P.tick);P=null;home()};
+  document.getElementById('quit').onclick=()=>{clearInterval(P.tick);P=null;show()};
   const go=document.getElementById('go');
   let sel=null;
   if(it.t==='mc'){app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(go.dataset.state)return;app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.i;go.disabled=false})}
@@ -889,15 +1069,16 @@ function finish(pass){
   }
   S.xp+=xp;bumpStreak();recordRun(P.lesson.id,P.log||[],xp);save();
   const lesson=P.lesson,mode=P.mode;
-  app.innerHTML=`<div class="wrap"><div class="result"><div class="badge ${pass||mode==='speed'?'':'fail'}">${pass||mode==='speed'?ICON.star:ICON.heart}</div><h2>${title}</h2><p>${sub}</p>
-   <div class="tiles">${tiles.map(([v,l])=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
-   <p style="font-size:14px">${ICON.flame.replace('<svg','<svg width="16" height="16" style="vertical-align:-3px;color:#E07A1F"')} ${S.streak}-day streak · Level ${level()}</p></div>${reportCard(P.log||[])}</div>
+  const win=pass||mode==='speed';
+  app.innerHTML=`<div class="wrap"><div class="result"><div class="burst${win?'':' fail'}"><i class="r1"></i><i class="r2"></i><span class="medal">${win?ICON.star:ICON.heart}</span></div><h2>${title}</h2><p>${sub}</p>
+   <div class="tiles${win?' win':''}">${tiles.map(([v,l])=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+   <div class="gstreak">${ICON.flame}<div><b>${S.streak}-day streak</b><small>Level ${level()} · ${S.xp} XP total</small></div></div></div>${reportCard(P.log||[])}</div>
    <div class="foot"><div class="footin"><button class="cta" id="cont">Continue</button><button class="ghost" id="again">${mode==='speed'?'Another speed round':'Retry with new numbers'}</button></div></div>`;
-  document.getElementById('cont').onclick=()=>{P=null;home()};
+  document.getElementById('cont').onclick=()=>show();
   const a=document.getElementById('again');if(a)a.onclick=()=>mode==='speed'?startSpeed():startLesson(lesson);
   window.scrollTo(0,0);
 }
-home();
+show('learn');
 initAccount();
 </script>
 </body>

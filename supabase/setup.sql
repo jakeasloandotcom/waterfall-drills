@@ -49,3 +49,8 @@ create policy "Players save their own progress" on public.progress
 drop policy if exists "Players update their own progress" on public.progress;
 create policy "Players update their own progress" on public.progress
   for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
+
+-- Weekly leaderboard (added with the Glow redesign): XP earned since Monday, reported by each player's app.
+alter table public.profiles add column if not exists week_xp integer not null default 0 check (week_xp >= 0 and week_xp <= 1000000);
+alter table public.profiles add column if not exists week_start date;
+create index if not exists profiles_week_idx on public.profiles (week_start, week_xp desc);
