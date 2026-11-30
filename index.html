@@ -187,10 +187,33 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 .badge{animation:pop .35s ease-out both}
+
+/* accounts & leaderboard */
+.acct{background:var(--surface);border:2px solid var(--line);border-radius:99px;width:36px;height:36px;display:grid;place-items:center;padding:0;color:var(--brand);flex:none}
+.acct svg{width:18px;height:18px}
+.acct.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.speedcard .ic.trophy{background:var(--brand);color:var(--brand-ink)}
+.speedcard .ic svg{width:24px;height:24px}
+.form{display:grid;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px}
+.form label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.form input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+.form input:focus{border-color:var(--brand);outline:none}
+.form p{margin:0;font-size:14.5px;color:var(--muted)}
+.form p b{color:var(--ink)}
+.msg{font-size:14px;border-radius:10px;padding:9px 12px;background:var(--bad-bg);color:var(--bad)}
+.msg.ok{background:var(--good-bg);color:var(--good)}
+.switch{background:none;border:0;color:var(--brand);font-weight:700;padding:4px 0;text-align:center}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.board li{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.board li.me{border-color:var(--brand);background:var(--brand-soft)}
+.board .rk{font-family:var(--mono);font-weight:700;min-width:3ch;text-align:right;color:var(--muted)}
+.board .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .px{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 
 <script>
 const ICON={
@@ -203,6 +226,8 @@ const ICON={
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
   wf:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="3" width="4" height="18" rx="1"/><rect x="7" y="7" width="4" height="7" rx="1" opacity=".7"/><rect x="12" y="12" width="4" height="5" rx="1" opacity=".7"/><rect x="18" y="16" width="4" height="5" rx="1"/></svg>',
   book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0z"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></svg>',
   timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>'
 };
 
@@ -435,7 +460,141 @@ const KEY='waterfall-drills-public-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let S={xp:0,done:{},streak:0,last:null,speedBest:null};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const blankState=()=>({xp:0,done:{},streak:0,last:null,speedBest:null});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(ME&&ME.name){clearTimeout(pushT);pushT=setTimeout(pushCloud,800)}}
+
+/* ---------- ACCOUNTS & LEADERBOARD (Supabase) ----------
+   Signed-out players keep progress in this browser only. Signed-in players also sync it to
+   Supabase (table `progress`, private) and post name + XP to `profiles` (public leaderboard).
+   The key below is the publishable key: safe in a browser because row level security guards the tables. */
+const SB_URL='https://veugifahrwwnaobqwoma.supabase.co',SB_KEY='sb_publishable_4ZQW5dXloXXtjyiwbNgM_g_zRRWnRPC';
+let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+let ME=null,pushT=null; // ME = {id, email, name}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function pushCloud(){
+  if(!sb||!ME||!ME.name)return;const now=new Date().toISOString();
+  try{await Promise.all([sb.from('progress').upsert({id:ME.id,state:S,updated_at:now}),sb.from('profiles').update({xp:Math.min(S.xp,1000000),updated_at:now}).eq('id',ME.id)])}catch(e){}
+}
+const dayNum=d=>d?new Date(d.replace(/-/g,'/')).getTime():0;
+function mergeState(a,b){ // keep the best of two progress records
+  const o={...blankState(),...a,xp:Math.max(a.xp||0,b.xp||0),done:{...(a.done||{})}};
+  for(const k in (b.done||{}))o.done[k]=Math.max(o.done[k]||0,b.done[k]);
+  const x=a.speedBest,y=b.speedBest;o.speedBest=!x?y||null:!y?x:(y.c>x.c||(y.c===x.c&&y.t<x.t))?y:x;
+  const la=dayNum(a.last),lb=dayNum(b.last);
+  if(lb>la||(lb===la&&(b.streak||0)>(a.streak||0))){o.last=b.last;o.streak=b.streak||0}
+  return o;
+}
+async function loadAccount(session){
+  const u=session&&session.user;if(!u){ME=null;return}
+  ME={id:u.id,email:u.email,name:null};
+  const [pr,pg]=await Promise.all([sb.from('profiles').select('display_name').eq('id',u.id).maybeSingle(),sb.from('progress').select('state').eq('id',u.id).maybeSingle()]);
+  if(pr.data)ME.name=pr.data.display_name;
+  if(pg.data&&pg.data.state)S=mergeState(S,pg.data.state);
+  save();if(ME.name)pushCloud();
+}
+async function setName(raw){
+  const name=String(raw||'').trim().replace(/\s+/g,' ');
+  if(name.length<2||name.length>24)throw new Error('Pick a display name between 2 and 24 characters.');
+  const {error}=await sb.from('profiles').upsert({id:ME.id,display_name:name,xp:Math.min(S.xp,1000000),updated_at:new Date().toISOString()});
+  if(error)throw new Error(error.code==='23505'?'That name is taken. Try another.':'Could not save your name. Try again.');
+  ME.name=name;pushCloud();
+}
+async function nameTaken(name){
+  const {data}=await sb.from('profiles').select('id').ilike('display_name',name.trim().replace(/[\\%_]/g,'\\$&')).limit(1);
+  return !!(data&&data.length);
+}
+async function initAccount(){
+  if(!sb)return;
+  try{const {data}=await sb.auth.getSession();await loadAccount(data.session)}catch(e){}
+  if(!P&&!document.querySelector('.review'))home();
+}
+function overlay(title){
+  const ov=document.createElement('div');ov.className='review';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',title);
+  ov.innerHTML=`<div class="wrap"><div class="revhead"><h2>${title}</h2><button class="back" data-close>Close</button></div><div class="ovbody"></div></div>`;
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  const close=()=>{ov.remove();document.body.style.overflow='';if(!P)home()};
+  ov.querySelector('[data-close]').onclick=close;ov.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  return {ov,body:ov.querySelector('.ovbody'),close};
+}
+function openAccount(mode){
+  const o=document.querySelector('.review');if(o)o.remove();
+  const {body,close}=overlay(ME&&ME.name?'Your account':'Save your progress');
+  const msg=(t,ok)=>{const m=body.querySelector('.msg');m.hidden=!t;m.textContent=t||'';m.classList.toggle('ok',!!ok)};
+  const busy=(b,on,txt)=>{b.disabled=on;b.textContent=txt};
+  if(!sb){body.innerHTML=`<div class="form"><p>Accounts aren't available right now. Your progress is still saved in this browser.</p></div>`;return}
+  if(ME&&!ME.name){
+    body.innerHTML=`<form class="form" novalidate><p>One last step: pick the name other players see on the leaderboard.</p>
+      <label>Display name<input name="name" maxlength="24" autocomplete="nickname" required></label>
+      <div class="msg" hidden></div><button class="cta">Save name</button></form>`;
+    const f=body.querySelector('form');f.name.focus();
+    f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('.cta');busy(b,true,'Saving…');msg('');
+      try{await setName(f.name.value);close()}catch(err){msg(err.message);busy(b,false,'Save name')}};
+    return;
+  }
+  if(ME){
+    body.innerHTML=`<div class="form"><p>Playing as <b class="nm"></b></p><p class="em"></p>
+      <p>Your progress saves to your account automatically, so you can pick up on any device.</p>
+      <button class="cta" id="toBoard">See the leaderboard</button><button class="ghost" id="out">Sign out</button></div>`;
+    body.querySelector('.nm').textContent=ME.name;body.querySelector('.em').textContent=ME.email||'';
+    body.querySelector('#toBoard').onclick=()=>{document.querySelector('.review').remove();openBoard()};
+    body.querySelector('#out').onclick=async()=>{clearTimeout(pushT);await pushCloud();try{await sb.auth.signOut()}catch(e){}
+      ME=null;S=blankState();save();close()};
+    return;
+  }
+  const signup=mode!=='signin';
+  body.innerHTML=`<form class="form" novalidate>
+    <p>${signup?'Create a free account to keep your progress on any device and get ranked on the leaderboard.':'Welcome back. Sign in to pick up where you left off.'}</p>
+    ${signup?'<label>Display name <small style="font-weight:400;color:var(--muted)">(shown on the leaderboard)</small><input name="name" maxlength="24" autocomplete="nickname" required></label>':''}
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <label>Password${signup?' <small style="font-weight:400;color:var(--muted)">(8+ characters)</small>':''}<input name="pw" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required></label>
+    <div class="msg" hidden></div>
+    <button class="cta">${signup?'Create account':'Sign in'}</button>
+    <button type="button" class="switch">${signup?'Already have an account? Sign in':'New here? Create an account'}</button>
+    ${S.xp?`<p>Your ${S.xp} XP from this browser will be added to your account.</p>`:''}</form>`;
+  const f=body.querySelector('form'),b=f.querySelector('.cta'),label=b.textContent;
+  (signup?f.name:f.email).focus();
+  f.querySelector('.switch').onclick=()=>openAccount(signup?'signin':'signup');
+  f.onsubmit=async e=>{e.preventDefault();msg('');
+    const email=f.email.value.trim(),pw=f.pw.value;
+    if(!/^\S+@\S+\.\S+$/.test(email))return msg('Enter a valid email address.');
+    if(pw.length<8)return msg('Use a password with at least 8 characters.');
+    busy(b,true,signup?'Creating…':'Signing in…');
+    try{
+      if(signup){
+        const name=f.name.value.trim().replace(/\s+/g,' ');
+        if(name.length<2||name.length>24)throw new Error('Pick a display name between 2 and 24 characters.');
+        if(await nameTaken(name))throw new Error('That name is taken. Try another.');
+        const {data,error}=await sb.auth.signUp({email,password:pw});
+        if(error)throw new Error(/registered|exists/i.test(error.message)?'That email already has an account. Sign in instead.':error.message);
+        if(!data.session){msg('Check your inbox to confirm your email, then sign in.',true);busy(b,false,label);return}
+        await loadAccount(data.session);
+        try{await setName(name)}catch(err){openAccount();const m=document.querySelector('.review .msg');if(m){m.hidden=false;m.textContent=err.message}return}
+      }else{
+        const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
+        if(error)throw new Error(/invalid/i.test(error.message)?'Wrong email or password.':error.message);
+        await loadAccount(data.session);
+        if(!ME.name){openAccount();return}
+      }
+      close();
+    }catch(err){msg(err.message||'Something went wrong. Try again.');busy(b,false,label)}
+  };
+}
+async function openBoard(){
+  const {body}=overlay('Leaderboard');
+  if(!sb){body.innerHTML=`<div class="form"><p>The leaderboard isn't available right now.</p></div>`;return}
+  body.innerHTML=`<p class="rlead">Loading…</p>`;
+  const {data,error}=await sb.from('profiles').select('id,display_name,xp').order('xp',{ascending:false}).order('updated_at',{ascending:true}).limit(50);
+  if(error){body.innerHTML=`<div class="form"><p>Couldn't load the leaderboard. Check your connection and try again.</p></div>`;return}
+  const row=(r,rank)=>`<li class="${ME&&r.id===ME.id?'me':''}"><span class="rk">${rank}</span><span class="nm">${esc(r.display_name)}${ME&&r.id===ME.id?' (you)':''}</span><span class="px">${r.xp} XP</span></li>`;
+  let h=data.length?`<ol class="board">${data.map((r,i)=>row(r,i+1)).join('')}</ol>`:`<div class="form"><p>No one's on the board yet. Finish a lesson while signed in to take first place.</p></div>`;
+  if(ME&&ME.name&&!data.some(r=>r.id===ME.id)){
+    const {count}=await sb.from('profiles').select('id',{count:'exact',head:true}).gt('xp',S.xp);
+    h+=`<ol class="board" style="margin-top:8px">${row({id:ME.id,display_name:ME.name,xp:S.xp},(count||0)+1)}</ol>`;
+  }
+  if(!ME||!ME.name)h+=`<div class="form" style="margin-top:6px"><p>${ME?'Pick a display name to join the board.':'Create a free account to get on the board and keep your progress on any device.'}</p><button class="cta" id="join">${ME?'Pick a name':'Join the leaderboard'}</button></div>`;
+  body.innerHTML=h;
+  const j=body.querySelector('#join');if(j)j.onclick=()=>openAccount();
+}
 function bumpStreak(){const t=today();if(S.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.streak=(S.last===ys)?S.streak+1:1;S.last=t}
 function liveStreak(){if(!S.last)return 0;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();return(S.last===today()||S.last===ys)?S.streak:0}
 const level=()=>Math.floor(S.xp/100)+1;
@@ -452,6 +611,7 @@ function home(){
    <p>Five-minute drills on CPG finance: the P&amp;L waterfall, gross margin, working capital, cap tables and equity. New numbers every run.</p>
    <div class="levelrow"><b style="color:var(--ink)">Level ${level()}</b><div class="lvlbar"><i style="width:${S.xp%100}%"></i></div><span>${doneN}/${total} lessons</span></div>
    <button class="speedcard" id="speed"><span class="ic">${ICON.timer}</span><span><b>Margin speed round</b><small>10 random retailer-margin reps${S.speedBest?` · best ${S.speedBest.c}/10 in ${S.speedBest.t}s`:''}</small></span></button>
+   <button class="speedcard" id="board"><span class="ic trophy">${ICON.trophy}</span><span><b>Leaderboard</b><small>${ME&&ME.name?`Playing as ${esc(ME.name)} · progress saved to your account`:'Create a free account to save progress and get ranked'}</small></span></button>
   </section>`;
   UNITS.forEach((u,ui)=>{
     h+=`<section class="unit"><div class="unithead"><span class="eyebrow">Unit ${ui+1} · ${u.score}</span><h2>${u.name}</h2></div><div class="path">`;
@@ -468,14 +628,17 @@ function home(){
   app.innerHTML=h;
   app.querySelectorAll('.node').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked'))return;startLesson(allLessons.find(x=>x.id===b.dataset.l))});
   document.getElementById('speed').onclick=startSpeed;
+  document.getElementById('board').onclick=openBoard;
+  document.getElementById('acct').onclick=()=>openAccount();
   const r=document.getElementById('reset');let armed=false;
-  r.onclick=()=>{if(!armed){armed=true;r.textContent='Tap again to erase all XP and progress';setTimeout(()=>{armed=false;r.textContent='Reset progress'},4000);return}S={xp:0,done:{},streak:0,last:null,speedBest:null};save();home()};
+  r.onclick=()=>{if(!armed){armed=true;r.textContent='Tap again to erase all XP and progress';setTimeout(()=>{armed=false;r.textContent='Reset progress'},4000);return}S=blankState();save();home()};
   if(nextId){const n=app.querySelector(`[data-l="${nextId}"]`);}
   window.scrollTo(0,0);
 }
 function statbar(){return `<header class="bar"><span class="brandmark"><span style="color:var(--brand);display:flex;width:22px">${ICON.wf}</span>Waterfall</span>
  <span class="stat streak" title="Day streak">${ICON.flame}<span>${liveStreak()}</span></span>
- <span class="stat xp" title="Total XP">${ICON.bolt}<span>${S.xp}</span></span></header>`}
+ <span class="stat xp" title="Total XP">${ICON.bolt}<span>${S.xp}</span></span>
+ <button class="acct${ME&&ME.name?' on':''}" id="acct" aria-label="${ME&&ME.name?'Your account':'Sign in or create an account'}" title="${ME&&ME.name?esc(ME.name):'Sign in'}">${ICON.user}</button></header>`}
 
 /* ---------- LESSON PLAYER ---------- */
 let P=null;
@@ -619,6 +782,7 @@ function finish(pass){
   window.scrollTo(0,0);
 }
 home();
+initAccount();
 </script>
 </body>
 </html>

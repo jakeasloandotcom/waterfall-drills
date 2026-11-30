@@ -1,6 +1,6 @@
 # Waterfall Drills
 
-Duolingo-style drills for CPG finance: unit economics, gross margin, working capital, the capital stack, cap tables, and CEO equity. One self-contained `index.html`, no build step, no backend.
+Duolingo-style drills for CPG finance: unit economics, gross margin, working capital, the capital stack, cap tables, and CEO equity. One self-contained `index.html`, no build step. Optional accounts and a leaderboard run on Supabase.
 
 ## Run it locally
 
@@ -25,7 +25,9 @@ Open `index.html` in a browser. That's it.
 
 - All lessons live in the `UNITS` array in `index.html`.
 - Numeric questions use generators (`G(p => ...)`) with a per-lesson `setup()`, so every run gets new numbers.
-- Progress, XP and streaks are saved in the browser's `localStorage`, so they stay on the device and browser you use.
+- Progress, XP and streaks are saved in the browser's `localStorage`. Players who create an account (email + password) also sync progress to Supabase and appear on the leaderboard.
+- Supabase setup lives in `supabase/setup.sql` (tables `profiles` = public name + XP, `progress` = private per player, both behind row level security). The publishable key in `index.html` is meant to be public.
+- In Supabase, Authentication → Sign In / Providers → "Confirm email" is off, because the built-in email sender only reaches project team members. Add custom SMTP before turning it back on or adding password resets.
 
 ## Ideas for Claude Code
 
