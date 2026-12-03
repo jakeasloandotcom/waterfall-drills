@@ -180,6 +180,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .badge svg{width:48px;height:48px}
 .credit{margin-top:40px;display:grid;gap:6px;justify-items:center;text-align:center;font-size:13px;color:var(--muted)}
 .credit p{margin:0;max-width:52ch}
+.legal{align-self:stretch;width:100%;margin:28px auto 0;max-width:52ch;text-align:center;font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 .badge{animation:pop .35s ease-out both}
@@ -310,6 +311,17 @@ button.gcard:active{transform:scale(.99)}
 .learn h3{font-weight:700}
 .tip{background:var(--card2)}
 .viz{background:var(--card2);border-radius:18px}
+.idea{background:var(--hot);color:#1A0620;border-radius:24px;padding:18px;display:grid;gap:8px}
+.idea .cap{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.idea p{margin:0;font-weight:300;font-size:22px;line-height:1.25}.idea p b{font-weight:700}
+.fig{background:var(--card2);border-radius:18px;padding:12px}.fig svg{display:block;width:100%;height:auto}
+.fig .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.short{background:#221A45;border:1px solid #3B2F7A;border-radius:16px;padding:12px 14px;font-size:14px}
+.short b{color:#C8FF5A}.short p{margin:0}.short p+p{margin-top:8px}.short .f{font-family:var(--mono);font-size:13.5px}
+.so{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}.so b{color:var(--peach)}
+.steps{display:grid;gap:8px;margin:0;padding:0!important;list-style:none}
+.steps li{display:flex;gap:10px;align-items:center;font-size:14px}
+.steps span{width:26px;height:26px;border-radius:9px;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
 .cell{border-radius:7px}
 .sw.ret,.sbar .ret{background:var(--orange);color:#1A0B05}
 .sw.you,.sbar .you{background:var(--brand)}
@@ -423,13 +435,14 @@ function tensViz(shelf,retailPct){
    <div class="vizhead"><span>Shelf ${money(shelf)}</span><span>each block = 10% = ${money(ten)}</span></div>
    <div class="tens">${cells}</div>
    <div class="legend"><span><i class="sw you"></i>You get ${10-r} tens = <b>${money(you)}</b></span><span><i class="sw ret"></i>Retailer keeps ${r} tens = <b>${money(shelf-you)}</b></span></div></figure>`}
-function splitViz(){
-  const row=(label,you,ok)=>{const pct=you/4*100;return `<div class="srow"><div class="slabel"><span>${label}</span><span class="${ok?'okc':'noc'}">${ok?'Right':'Wrong'}</span></div>
-   <div class="sbar"><span class="you" style="width:${pct}%">${money(you)}</span><span class="ret" style="width:${100-pct}%">${money(4-you)} · ${Math.round(100-pct)}%</span></div></div>`};
-  return `<figure class="viz" aria-label="On a $4.00 shelf, times 0.65 gives you $2.60 and the retailer $1.40, 35%. Dividing by 1.35 gives you $2.96 and the retailer $1.04, only 26%.">
-   <div class="vizhead"><span>Shelf $4.00, retailer wants 35%</span></div>
-   ${row('$4.00 × 0.65',2.6,true)}${row('$4.00 ÷ 1.35',2.96,false)}
-   <div class="legend"><span><i class="sw you"></i>Retailer pays you</span><span><i class="sw ret"></i>Retailer's margin</span></div></figure>`}
+function splitViz(sh=5,m=40){
+  const keep=(100-m)/100,right=r2(sh*keep),wrong=r2(sh/(1+m/100));
+  const row=(label,you,ok)=>{const pct=you/sh*100;return `<div class="srow"><div class="slabel"><span>${label}</span><span class="${ok?'okc':'noc'}">${ok?'Right':'Wrong'}</span></div>
+   <div class="sbar"><span class="you" style="width:${pct}%">${money(you)}</span><span class="ret" style="width:${100-pct}%">${100-pct>=35?money(sh-you)+' · ':''}${Math.round(100-pct)}%</span></div></div>`};
+  return `<figure class="viz" aria-label="On a ${money(sh)} shelf, times ${keep.toFixed(2)} gives ${money(right)} and the retailer keeps ${m}%. Dividing by ${(1+m/100).toFixed(2)} gives ${money(wrong)} and leaves the retailer only ${Math.round((sh-wrong)/sh*100)}%.">
+   <div class="vizhead"><span>Shelf ${money(sh)}, retailer wants ${m}%</span></div>
+   ${row(`${money(sh)} × ${keep.toFixed(2)}`,right,true)}${row(`${money(sh)} ÷ ${(1+m/100).toFixed(2)}`,wrong,false)}
+   <div class="legend"><span><i class="sw you"></i>Retailer pays its supplier</span><span><i class="sw ret"></i>Retailer's margin</span></div></figure>`}
 
 function gmViz(net,cogs,title){
   const gm=net-cogs,pct=gm/net*100;
@@ -459,48 +472,110 @@ function rmQ(used,m){
     half?`A ten is ${money(ten)}. ${m/10} tens = ${money(off)} off. ${money(sh)} − ${money(off)} = ${money(a)}.`:`You keep ${keep} tens. ${money(ten)} × ${keep} = ${money(a)}.`,
     half?`Each ten is ${money(ten)}. Take ${Math.floor(m/10)} tens, then half a ten more, off the top.`:`Find 10% of ${money(sh)}, then count the ${keep} tens you keep.`)}
 function trapQ(used){
-  let sh;do{sh=pk([4,6,8,10,12,16])}while(used.has(sh));used.add(sh);
-  const c=r2(sh*.65);
-  return mcQ(`Shelf ${money(sh)}, retailer margin 35%. Which is right?`,`${money(c)} (${sh} × 0.65)`,
-    [`${money(r2(sh/1.35))} (${sh} ÷ 1.35)`,`${money(r2(sh*.85))} (${sh} − 15%)`,`${money(r2(sh*.7))} (${sh} × 0.70)`],
-    `Margin is on the selling price, so multiply by what you keep: ${sh} × 0.65 = ${money(c)}. Dividing by 1.35 is markup math, the most common mistake in these meetings.`,
-    `Margin is a share of the selling price. Look for the option that keeps 65% of ${money(sh)} rather than dividing.`)}
+  let sh;do{sh=pk([4,5,6,8,10,12,16])}while(used.has(sh));used.add(sh);
+  const m=pk([35,40]),k=(100-m)/100,c=r2(sh*k),d=1+m/100;
+  return mcQ(`Shelf ${money(sh)}, retailer margin ${m}%. What does the retailer pay?`,`${money(c)} (${sh} × ${k.toFixed(2)})`,
+    [`${money(r2(sh/d))} (${sh} ÷ ${d.toFixed(2)})`,`${money(r2(sh*(k+0.2)))} (${sh} × ${(k+0.2).toFixed(2)})`,`${money(r2(sh*(k+0.05)))} (${sh} × ${(k+0.05).toFixed(2)})`],
+    `Margin is a share of the selling price, so multiply by what the retailer passes on: ${sh} × ${k.toFixed(2)} = ${money(c)}. Dividing by ${d.toFixed(2)} is markup math, the most common mistake in buyer meetings.`,
+    `Margin is a share of the selling price. Look for the option that keeps ${100-m}% of ${money(sh)} instead of dividing.`)}
 const elas=x=>(x<0?'−':'+')+String(r2(Math.abs(x)));
 
 /* ---------- CONTENT ---------- */
+const DISC=`<p class="legal">For entertainment purposes only. Not legal or financial advice.</p>`;
 const L=(title,body)=>({t:'learn',title,body});
 const MC=(q,opts,a,why)=>({t:'mc',q,opts,a,why});
 const N=(q,a,why,o={})=>({t:'num',q,a,why,pre:o.pre??'$',suf:o.suf??'',tol:o.tol??0.006});
 
 const UNITS=[
 {id:'u1',name:'Unit economics',score:'Shelf price to contribution',lessons:[
- {id:'u1l1',name:'The waterfall',sub:'Shelf price to contribution',items:[
-  L('Walk it forward, in order',`<p>Investors value you on <b>net revenue</b>, not shelf price. Every pitch is tested on this chain:</p>
-   <table class="ledger"><tr><td>Shelf price</td><td>consumer pays</td></tr><tr><td>− Retailer margin</td><td>= price to retailer</td></tr><tr><td>− Distributor margin</td><td>= your gross price</td></tr><tr><td>− Trade spend</td><td>= net revenue</td></tr><tr><td>− COGS</td><td>= gross margin</td></tr><tr class="tot"><td>− Freight</td><td>= contribution</td></tr></table>
-   <div class="tip">The habit that matters: say the inputs back, then walk forward. Never backsolve.</div>`),
-  MC('Which number do investors value a CPG brand on?',['Retail sales','Gross sales','Net revenue','Shelf price × units'],2,'Net revenue is what you actually keep after trade spend and deductions. Quoting retail dollars is a tell you don\'t know the difference.'),
-  MC('What comes right after net revenue in the waterfall?',['Trade spend','COGS','Freight','Distributor margin'],1,'Net revenue minus COGS gives gross margin. Trade spend sits above net revenue; freight comes after gross margin.'),
-  MC('Roughly what gross margin on net revenue does a healthy CPG brand run?',['10 to 15%','20 to 25%','35 to 45%','60 to 70%'],2,'35 to 45% on net revenue is a healthy range. A brand at 16% is in trouble.'),
-  MC('A founder pitches "50% gross margin." Your first question?',['What\'s your velocity per store?','What\'s that margin after trade spend?','How big is the category?','Who is your co-man?'],1,'50% at list price can be 25% once trade, slotting and promos are netted out. Always ask what it looks like on net revenue.')
+ {id:'u1l1',name:'The waterfall',sub:'Shelf price to net revenue',setup:()=>{const shelf=pk([4,5,6,8,10]),ret=pk([35,40]),dist=pk([20,25]),tr=pk([10,15,20]);
+   const rp=r2(shelf*(100-ret)/100),dp=r2(rp*(100-dist)/100),td=r2(dp*tr/100);return{shelf,ret,dist,tr,rp,dp,td,net:r2(dp-td)}},items:[
+  {...L('',`<p>A shopper pays <b>$5.00</b> for your snack bar.</p>
+   <p>Before any of that reaches you, the retailer, the distributor and your promotions each take a cut.</p>
+   <p>You still have to make and ship the bar.</p>
+   <div class="fig"><svg viewBox="0 0 300 180" role="img" aria-label="Waterfall: shelf 5 dollars, retailer minus 2 dollars, distributor minus 60 cents, trade minus 36 cents, net revenue 2 dollars 4 cents, COGS minus 1 dollar 20, freight minus 4 cents, contribution 80 cents"><text x="0.0" y="12.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#A49FD0" font-family="Sora">The $5.00 bar, walked down</text><line x1="0" y1="150" x2="300" y2="150" stroke="#3B3570" stroke-width="1.5"/><rect x="6.8" y="37.5" width="24" height="112.5" rx="4" fill="#7A2CF5"/><text x="18.8" y="33.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">$5.00</text><text x="18.8" y="163.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Shelf</text><rect x="44.2" y="37.5" width="24" height="45.0" rx="4" fill="#FF5E7E"/><line x1="30.8" y1="37.5" x2="44.2" y2="37.5" stroke="#3B3570" stroke-dasharray="2 3"/><text x="56.2" y="33.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">−2.00</text><text x="56.2" y="163.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Retailer</text><rect x="81.8" y="82.5" width="24" height="13.5" rx="4" fill="#FF5E7E"/><line x1="68.2" y1="82.5" x2="81.8" y2="82.5" stroke="#3B3570" stroke-dasharray="2 3"/><text x="93.8" y="78.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">−.60</text><text x="93.8" y="163.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Distrib.</text><rect x="119.2" y="96.0" width="24" height="8.1" rx="4" fill="#FF5E7E"/><line x1="105.8" y1="96.0" x2="119.2" y2="96.0" stroke="#3B3570" stroke-dasharray="2 3"/><text x="131.2" y="92.4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">−.36</text><text x="131.2" y="163.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Trade</text><rect x="156.8" y="104.1" width="24" height="45.9" rx="4" fill="#C8FF5A"/><line x1="143.2" y1="104.1" x2="156.8" y2="104.1" stroke="#3B3570" stroke-dasharray="2 3"/><text x="168.8" y="100.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#C8FF5A" font-family="JetBrains Mono">$2.04</text><text x="168.8" y="163.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Net rev.</text><rect x="194.2" y="104.1" width="24" height="27.0" rx="4" fill="#FF7A45"/><line x1="180.8" y1="104.1" x2="194.2" y2="104.1" stroke="#3B3570" stroke-dasharray="2 3"/><text x="206.2" y="100.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">−1.20</text><text x="206.2" y="163.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">COGS</text><rect x="231.8" y="131.1" width="24" height="2.0" rx="4" fill="#FF7A45"/><line x1="218.2" y1="131.1" x2="231.8" y2="131.1" stroke="#3B3570" stroke-dasharray="2 3"/><text x="243.8" y="127.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">−.04</text><text x="243.8" y="163.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Freight</text><rect x="269.2" y="132.0" width="24" height="18.0" rx="4" fill="#2EE6A8"/><line x1="255.8" y1="132.0" x2="269.2" y2="132.0" stroke="#3B3570" stroke-dasharray="2 3"/><text x="281.2" y="128.4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2EE6A8" font-family="JetBrains Mono">$0.80</text><text x="281.2" y="163.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Contrib.</text></svg></div>
+   <p>As an operator, <b>net revenue</b> is the number you run the business on. It's the money actually left after those cuts.</p>
+   <p class="so"><b>Why it matters:</b> every price, budget and promotion decision starts from net revenue, not from shelf price.</p>
+   <div class="short"><p><b>Remember:</b> the retailer keeps 40% of $5.00 ($2.00). The distributor keeps 20% of $3.00 (60¢).</p><p>Trade is 15% of $2.40 (36¢). You keep <b>$2.04</b>.</p></div>
+   <ul class="steps"><li><span>1</span>Who takes what, in order</li><li><span>2</span>Why operators run on net revenue</li></ul>`),kick:'Chapter concept',hero:'The shelf price isn\'t your money. <b>Walk it down, step by step,</b> to what you actually keep.'},
+  {...L('Who takes what, in order',`<p>The shopper pays <b>$5.00</b>. Walk it down one player at a time.</p>
+   <div class="fig"><svg viewBox="0 0 300 190" role="img" aria-label="Shelf 5 dollars. Retailer keeps 40 percent, 2 dollars. Distributor keeps 20 percent of 3 dollars, 60 cents. Trade is 15 percent of 2 dollars 40, 36 cents. Net revenue 2 dollars 4 cents"><line x1="0" y1="160" x2="300" y2="160" stroke="#3B3570" stroke-width="1.5"/><rect x="13.0" y="25.0" width="34" height="135.0" rx="4" fill="#7A2CF5"/><text x="30.0" y="21.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">$5.00</text><text x="30.0" y="173.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Shelf</text><text x="30.0" y="183.0" text-anchor="middle" font-size="8" font-weight="400" fill="#A49FD0" font-family="Sora">shopper pays</text><rect x="73.0" y="25.0" width="34" height="54.0" rx="4" fill="#FF5E7E"/><line x1="47.0" y1="25.0" x2="73.0" y2="25.0" stroke="#3B3570" stroke-dasharray="2 3"/><text x="90.0" y="21.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">−$2.00</text><text x="90.0" y="173.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Retailer</text><text x="90.0" y="183.0" text-anchor="middle" font-size="8" font-weight="400" fill="#A49FD0" font-family="Sora">keeps 40%</text><rect x="133.0" y="79.0" width="34" height="16.2" rx="4" fill="#FF5E7E"/><line x1="107.0" y1="79.0" x2="133.0" y2="79.0" stroke="#3B3570" stroke-dasharray="2 3"/><text x="150.0" y="75.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">−$0.60</text><text x="150.0" y="173.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Distributor</text><text x="150.0" y="183.0" text-anchor="middle" font-size="8" font-weight="400" fill="#A49FD0" font-family="Sora">20% of $3.00</text><rect x="193.0" y="95.2" width="34" height="9.7" rx="4" fill="#FF5E7E"/><line x1="167.0" y1="95.2" x2="193.0" y2="95.2" stroke="#3B3570" stroke-dasharray="2 3"/><text x="210.0" y="91.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">−$0.36</text><text x="210.0" y="173.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Trade</text><text x="210.0" y="183.0" text-anchor="middle" font-size="8" font-weight="400" fill="#A49FD0" font-family="Sora">15% of $2.40</text><rect x="253.0" y="104.9" width="34" height="55.1" rx="4" fill="#C8FF5A"/><line x1="227.0" y1="104.9" x2="253.0" y2="104.9" stroke="#3B3570" stroke-dasharray="2 3"/><text x="270.0" y="100.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#C8FF5A" font-family="JetBrains Mono">$2.04</text><text x="270.0" y="173.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#F2F0FF" font-family="Sora">Net revenue</text><text x="270.0" y="183.0" text-anchor="middle" font-size="8" font-weight="400" fill="#A49FD0" font-family="Sora">you keep</text></svg></div>
+   <table class="ledger"><tr><td>Shelf price</td><td>$5.00</td></tr><tr><td>Retailer keeps 40% (−$2.00)</td><td>$3.00</td></tr><tr><td>Distributor keeps 20% (−$0.60)</td><td>$2.40</td></tr><tr class="tot"><td>Trade is 15% (−$0.36)</td><td>$2.04</td></tr></table>
+   <p>Each cut comes off the line above it, never off the shelf price.</p>
+   <p>So 40% + 20% + 15% is <b>not</b> 75% off $5.00. Taking 75% off would leave $1.25, not $2.04.</p>
+   <div class="short"><p><b>Shortcut:</b> multiply what each player leaves you.<br><span class="f">$5.00 × 0.60 × 0.80 × 0.85 = $2.04</span></p><p>To go backward, divide.<br><span class="f">$2.04 ÷ 0.85 ÷ 0.80 ÷ 0.60 = $5.00</span></p></div>`),kick:'Mechanics 1 of 2'},
+  G(p=>numQ(`Shelf ${money(p.shelf)}. Retailer keeps ${p.ret}%, distributor keeps ${p.dist}%, trade is ${p.tr}%. What's your net revenue per unit?`,p.net,
+    `Retailer pays ${money(p.shelf)} × ${(100-p.ret)/100} = ${money(p.rp)}. Distributor pays you ${money(p.rp)} × ${(100-p.dist)/100} = ${money(p.dp)}. Trade is ${p.tr}% of ${money(p.dp)}, or ${money(p.td)}, so net revenue is ${money(p.net)}.`,
+    `Take each cut off the line above it: ${money(p.shelf)} × ${(100-p.ret)/100} × ${(100-p.dist)/100} × ${(100-p.tr)/100}.`)),
+  {...MC('What comes right after net revenue in the waterfall?',['Trade spend','COGS','Freight','Distributor margin'],1,'Net revenue minus COGS gives gross profit. Trade spend sits above net revenue; freight comes after gross profit.'),hint:'Trade spend is already gone by the time you reach net revenue. What does it cost to make the bar?'},
+  {...L('Why operators run on net revenue',`<p>You invoice the distributor <b>$2.40</b> a bar. After trade spend you keep <b>$2.04</b>. The $2.04 is your net revenue.</p>
+   <div class="fig"><svg viewBox="0 0 300 96" role="img" aria-label="What you invoice, 2 dollars 40, versus what you keep, 2 dollars 4 cents; the 36 cent difference is trade spend">
+<text x="0.0" y="12.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#A49FD0" font-family="Sora">What you invoice</text>
+<rect x="0" y="18" width="276" height="24" rx="6" fill="#7A2CF5"/><text x="138.0" y="34.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">$2.40</text>
+<text x="0.0" y="62.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#A49FD0" font-family="Sora">What you keep (net revenue)</text>
+<rect x="0" y="68" width="235" height="24" rx="6" fill="#C8FF5A"/><text x="117.3" y="84.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1A2205" font-family="JetBrains Mono">$2.04</text>
+<rect x="237" y="68" width="39" height="24" rx="6" fill="none" stroke="#FF5E7E" stroke-width="1.5" stroke-dasharray="4 3"/><text x="256.3" y="84.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FF8DA4" font-family="JetBrains Mono">−36¢</text>
+</svg></div>
+   <p>Build a budget or judge a promotion off $2.40 and every bar looks 36¢ better than it really is.</p>
+   <p>Gross margin moves too. Take the $1.20 COGS off $2.40 and you get 50%.</p>
+   <p>Take it off the $2.04 net revenue and you get <b>41%</b>.</p>
+   <p class="so"><b>Note:</b> in this course freight sits below gross margin. Some brands put it inside COGS; the P&amp;L basics unit explains why.</p>`),kick:'Mechanics 2 of 2'},
+  {...MC('As an operator, which number do you plan and price from?',['Retail sales','Gross sales','Net revenue','Shelf price × units'],2,'Net revenue is the money you actually keep after the retailer, distributor and trade spend. Plan from anything higher and every number looks better than it is.'),hint:'Pick the number that has every cut already taken out.'},
+  {...MC('Roughly what gross margin on net revenue does a healthy CPG brand run?',['10 to 15%','20 to 25%','35 to 45%','60 to 70%'],2,'35 to 45% on net revenue is a healthy range. The $5.00 bar runs 41%. A brand at 16% is in trouble.'),hint:'The $5.00 bar keeps $0.84 of its $2.04 net revenue.'},
+  {...MC('Someone quotes a "50% gross margin." What do you ask first?',['What\'s your velocity per store?','Is that on net revenue, after trade spend?','How big is the category?','Who is your co-packer?'],1,'50% on the invoice price can be 41% or less once trade spend comes out. Gross margin only means something on net revenue.'),hint:'Which revenue number was the 50% measured against?'}
  ]},
- {id:'u1l2',name:'Retailer margin, fast',sub:'The three-and-a-half-tens move',setup:()=>({used:new Set()}),items:[
-  L('Margin is on the selling price',`<p>If the retailer wants a 35% margin, they keep 35¢ of every shelf dollar. So they pay you the other 65¢: <b>shelf × 0.65</b>.</p>
-   ${splitViz()}
-   <p>Don't divide by 1.35. That's markup math: it pays you too much and leaves the retailer only 26%, so the buyer will push back.</p>
-   <p>Same $4.00 shelf, seen as tens. Each ten is $0.40. Take three and a half off the top: $1.20 + $0.20 = $1.40 off, so the retailer pays <b>$2.60</b>.</p>
-   ${tensViz(4,35)}`),
-  L('Round margins: count tens',`<p>Find 10% of shelf, then multiply by the tens you keep.</p>
-   ${tensViz(6,30)}
-   <p>$6.00 at 30%: each ten is $0.60. You keep 7 of them: $0.60 × 7 = <b>$4.20</b>.</p>`),
-  L('35%: three and a half tens off',`<p>Take three and a half tens off the top.</p>
-   ${tensViz(9,35)}
-   <p>$9.00: each ten is $0.90. 3.5 tens = $3.15 off, so the retailer pays <b>$5.85</b>.</p>
-   <div class="tip">Sanity check: cents you keep × shelf. 65¢ × $10 = $6.50.</div>`),
-  G(p=>rmQ(p.used,35)),
-  G(p=>rmQ(p.used,30)),
+ {id:'u1l2',name:'Retailer margin, fast',sub:'Margin math in your head',setup:()=>({used:new Set()}),items:[
+  {...L('',`<p>Buyers state their cut as a margin %.</p>
+   <p>A <b>40% margin</b> means the retailer keeps 40% of what the shopper pays.</p>
+   <p>The other 60%, <b>$3.00</b> on the $5.00 bar, goes to whoever sells to the retailer: you if you ship direct, your distributor if not.</p>
+   ${splitViz(5,40)}
+   <p>The most common mistake in the room is dividing by 1.40 instead of multiplying by 0.60.</p>
+   <p>Dividing by 1.40 is markup math, not margin math. It gives $3.57 instead of $3.00.</p>
+   <p>That overpays you in your own model, and the buyer will push back.</p>
+   <p class="so"><b>Why it matters:</b> in a buyer meeting you need the answer in your head, in seconds.</p>
+   <ul class="steps"><li><span>1</span>Margin, not markup</li><li><span>2</span>Round margins: count tens</li><li><span>3</span>Less-round margins: 35%</li><li><span>4</span>Now, the distributor</li></ul>`),kick:'Chapter concept',hero:'A retailer\'s margin is a share of the selling price, so <b>you keep (1 − margin)</b> of the shelf price.'},
+  {...L('Margin, not markup',`<p>Your buyer asks for a <b>40% retailer margin</b> on the $5.00 bar.</p>
+   <p>They keep 40% of what the shopper pays and pay whoever they buy from the other 60%:</p>
+   <div class="short"><span class="f">$5.00 × 0.60 = $3.00</span></div>
+   <p>The trap is dividing instead: $5.00 ÷ 1.40 = $3.57.</p>
+   <p>At $3.57 the retailer keeps only $5.00 − $3.57 = $1.43. That's 29%, not the 40% they asked for.</p>`),kick:'Mechanics 1 of 4'},
   G(p=>trapQ(p.used)),
+  {...L('Round margins: count tens',`<p>Here's a quick way to do round margins in your head.</p>
+   <p>Split the shelf price into ten equal "tens." On the $5.00 bar, each ten is <b>$0.50</b>.</p>
+   ${tensViz(5,40)}
+   <p>At a 40% margin the retailer keeps 4 tens and passes on 6.</p>
+   <div class="short"><span class="f">6 × $0.50 = $3.00</span></div>`),kick:'Mechanics 2 of 4'},
+  G(p=>rmQ(p.used,30)),
+  G(p=>rmQ(p.used,40)),
+  {...L('Say you negotiate to 35%',`<p>Here's a quick way to calculate less-round margins. Think: <b>three and a half tens off.</b></p>
+   <p>On the $5.00 bar, each ten is $0.50.</p>
+   ${tensViz(5,35)}
+   <p>3.5 tens at $0.50 each is 3.5 × $0.50, or <b>$1.75 off</b>.</p>
+   <p>So the retailer pays whoever they buy from $5.00 − $1.75 = <b>$3.25</b>.</p>`),kick:'Mechanics 3 of 4'},
   G(p=>rmQ(p.used,35)),
   G(p=>rmQ(p.used,35)),
+  G(p=>rmQ(p.used,35)),
+  {...L('Now, the distributor',`<p>In this case, you use a distributor to get the bar to the retailer.</p>
+   <p>The retailer buys the bar from the distributor, not from you, and pays the distributor <b>$3.00</b>.</p>
+   <div class="fig"><svg viewBox="0 0 300 70" role="img" aria-label="The retailer pays the distributor 3 dollars. The distributor keeps 20 percent, 60 cents, and pays you 2 dollars 40">
+<text x="0.0" y="12.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#A49FD0" font-family="Sora">The $3.00 the retailer pays the distributor</text>
+<rect x="0" y="20" width="240" height="30" rx="7" fill="#7A2CF5"/><rect x="240" y="20" width="60" height="30" rx="7" fill="#FF7A45"/><rect x="234" y="20" width="12" height="30" fill="#FF7A45"/>
+<text x="120.0" y="40.0" text-anchor="middle" font-size="12" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">You get $2.40</text><text x="270.0" y="40.0" text-anchor="middle" font-size="11" font-weight="700" fill="#1A0B05" font-family="JetBrains Mono">$0.60</text>
+<text x="0.0" y="66.0" text-anchor="start" font-size="9.5" font-weight="400" fill="#A49FD0" font-family="Sora">4 fifths to you</text><text x="300.0" y="66.0" text-anchor="end" font-size="9.5" font-weight="400" fill="#A49FD0" font-family="Sora">1 fifth (20%) to the distributor</text>
+</svg></div>
+   <p>The distributor keeps 20% of that $3.00. 20% is one fifth, so $3.00 ÷ 5 = $0.60.</p>
+   <p>The distributor pays you $3.00 − $0.60 = <b>$2.40</b>.</p>
+   <p>Say the distributor negotiates to 25% instead. 25% is one quarter, so $3.00 ÷ 4 = $0.75.</p>
+   <p>Then the distributor pays you <b>$2.25</b>.</p>
+   <div class="short"><b>Shortcut:</b> 20% is ÷ 5. 25% is ÷ 4.</div>`),kick:'Mechanics 4 of 4'},
+  G(()=>{const rp=pk([2.40,3.00,3.60,4.00,4.80,6.00]),d=pk([20,25]),cut=r2(rp*d/100),a=r2(rp-cut);
+    return numQ(`The retailer pays your distributor ${money(rp)}. The distributor keeps ${d}%. What does the distributor pay you?`,a,
+    `${d}% is one ${d===20?'fifth':'quarter'}: ${money(rp)} ÷ ${d===20?5:4} = ${money(cut)}. ${money(rp)} − ${money(cut)} = ${money(a)}.`,
+    `${d===20?'20% is one fifth':'25% is one quarter'} of ${money(rp)}. Take it off.`)}),
+  G(()=>{const sh=pk([4,5,6,8,10]),m=pk([30,35,40]),x=r2(sh*(100-m)/100);
+    return numQ(`You need the retailer to pay ${money(x)} at a ${m}% retailer margin. What shelf price does that take?`,sh,
+    `The retailer pays (1 − margin) of shelf, so shelf = ${money(x)} ÷ ${(100-m)/100} = ${money(sh)}.`,
+    `The retailer pays ${100-m}% of shelf. Divide by ${(100-m)/100} to go backward.`)}),
   G(p=>rmQ(p.used,40))
  ]},
  {id:'u1l6',name:'Gross margin %',sub:'Always divide by net revenue',setup:()=>{
@@ -509,25 +584,76 @@ const UNITS=[
    const T=pair([1.50,2.00,2.50,3.00],[30,40,60]);T.shelf=pk([4,5,6,8].filter(x=>x>=T.net*2));
    const en=pk([1.40,1.60,1.80,2.20,2.40]),ec=r2(Math.round(en*pk([0.52,0.56,0.6,0.64])*20)/20);
    return{A,B,T,E:{net:en,cogs:ec,gm:r2(en-ec),pct:Math.round((en-ec)/en*100)}}},items:[
-  L('Two steps, one denominator',`<p><b>Step 1:</b> gross margin $ = net revenue − COGS.</p><p><b>Step 2:</b> gross margin % = gross margin $ ÷ <b>net revenue</b>. Never shelf, never list price.</p>
+  {...L('',`<p>You've learned how to find net revenue. But are you generating profit?</p>
+   <p><b>Gross profit</b> is what's left of net revenue after paying to make the product.</p>
+   <p>The cost of making the product is called <b>Cost of Goods Sold (COGS)</b>.</p>
+   <p><b>Gross margin</b> is gross profit as a percent of net revenue.</p>
+   ${gmViz(2.04,1.20,'The $5.00 bar: net revenue $2.04')}
+   <p>On the bar, $2.04 − $1.20 = $0.84 gross profit, and $0.84 ÷ $2.04 = <b>41%</b>.</p>
+   <p class="so"><b>Why it matters:</b> gross margin is what each sale leaves you to pay for everything else: freight, salaries, marketing and, last, profit.</p>
+   <p>At 41%, every $1.00 of net revenue leaves 41¢ for those costs.</p>
+   <p>If gross margin is too thin, selling more won't fix it, because every extra bar leaves too little behind.</p>
+   <p>Check it before you change a price, take on a new retailer or accept a cost increase from your co-packer.</p>
+   <div class="short"><p><b>Remember:</b> gross margin = ($2.04 net revenue − $1.20 COGS) ÷ $2.04 net revenue = 41%.</p><p>Always divide by net revenue.</p></div>
+   <ul class="steps"><li><span>1</span>Two steps, one denominator</li><li><span>2</span>Estimate it in your head</li><li><span>3</span>Same dollars, three answers</li></ul>`),kick:'Chapter concept',hero:'Gross margin % is the percent of your net revenue that <b>you keep as gross profit.</b>'},
+  {...L('Two steps, one denominator',`<p><b>Step 1:</b> gross profit $ = net revenue − COGS.</p>
+   <p><b>Step 2:</b> gross margin % = gross profit $ ÷ <b>net revenue</b>. Never shelf price, never invoice price.</p>
    ${gmViz(2.04,1.20)}
-   <p>From the waterfall run: $2.04 − $1.20 = $0.84. Then $0.84 ÷ $2.04 ≈ <b>41%</b>.</p>`),
-  L('Estimate it in your head',`<p>Find 10% of net revenue, then count how many tens fit in your gross margin dollars.</p>
-   ${gmViz(3.00,1.80)}
-   <p>Net $3.00, COGS $1.80. A ten is $0.30. Gross margin is $1.20, and four tens make $1.20, so <b>40%</b>.</p>
-   <div class="tip">Investors ask "what's your gross margin?" in the first five minutes. They mean on net revenue.</div>`),
-  {...MC('Gross margin % is gross margin $ divided by…',['Shelf price','Net revenue','COGS','List price to retailer'],1,'Net revenue is what you actually keep after retailer, distributor and trade. Dividing by shelf makes margin look worse; by list price, better than reality.'),hint:'Use the revenue line that already has trade spend taken out.'},
-  G(p=>numQ(`Net revenue ${money(p.A.net)}, COGS ${money(p.A.cogs)}. Gross margin $?`,p.A.gm,`${money(p.A.net)} − ${money(p.A.cogs)} = ${money(p.A.gm)}.`,'Subtract COGS from net revenue.')),
-  G(p=>numQ('Same product. Gross margin as a % of net revenue?',p.A.g,`${money(p.A.gm)} ÷ ${money(p.A.net)} = ${p.A.g}%. A ten is ${money(p.A.net/10)}, and ${p.A.g/10} of them make ${money(p.A.gm)}.`,`A ten is ${money(p.A.net/10)}. How many fit into the gross margin dollars?`,{pre:'',suf:'%',tol:1})),
-  G(p=>numQ(`Net revenue ${money(p.B.net)}, COGS ${money(p.B.cogs)}. Gross margin %?`,p.B.g,`${money(p.B.net)} − ${money(p.B.cogs)} = ${money(p.B.gm)}. A ten is ${money(p.B.net/10)}; ${p.B.g/10} tens make ${money(p.B.gm)}, so ${p.B.g}%.`,`Find gross margin dollars first. Then each ten is ${money(p.B.net/10)}.`,{pre:'',suf:'%',tol:1})),
-  G(p=>{const T=p.T,trap=Math.round(T.gm/T.shelf*100);return mcQ(`Shelf ${money(T.shelf)}, net revenue ${money(T.net)}, COGS ${money(T.cogs)}. Gross margin %?`,`${T.g}%`,[`${trap}%`,`${100-T.g}%`,`${Math.round(T.cogs/T.shelf*100)}%`],`${money(T.net)} − ${money(T.cogs)} = ${money(T.gm)}, and ${money(T.gm)} ÷ ${money(T.net)} = ${T.g}%. ${trap}% is the trap answer: it divides by shelf.`,'Shelf price is a distractor here. Which number is the denominator?',k=>`${T.g+5*k}%`)}),
-  G(p=>{const E=p.E,ten=E.net/10;return numQ(`Net revenue ${money(E.net)}, COGS ${money(E.cogs)}. Gross margin % (nearest whole number)?`,E.pct,`${money(E.net)} − ${money(E.cogs)} = ${money(E.gm)}. A ten is ${money(ten)}, so that's about ${(E.gm/ten).toFixed(1)} tens, or ${E.pct}%.`,`A ten is ${money(ten)}. Count how many tens fit into the margin dollars, then estimate the leftover.`,{pre:'',suf:'%',tol:1})}),
-  {...MC('Gross margin fell from 42% to 36%. COGS per unit was flat. Most likely cause?',['COGS went up','Freight costs rose','Trade spend rose, so net revenue per unit fell','Volume grew'],2,'With COGS flat, a smaller denominator means more of each dollar goes to COGS. Freight sits below gross margin, so it can\'t explain this.'),hint:'If COGS didn\'t move, something changed in the denominator. What shrinks net revenue?'}
+   <p>On the bar: $2.04 − $1.20 = $0.84. Then $0.84 ÷ $2.04 ≈ <b>41%</b>.</p>`),kick:'Mechanics 1 of 3'},
+  {...MC('Gross profit is…',['Net revenue minus COGS','Shelf price minus COGS','Net revenue minus freight','Net revenue minus all your costs'],0,'Gross profit is what\'s left of net revenue after paying to make the product (COGS). Freight and other costs come after it.'),hint:'It\'s step 1: start from net revenue and take off the cost of making the product.'},
+  {...MC('Gross margin % is gross profit $ divided by…',['Shelf price','Net revenue','COGS','Invoice price to the distributor'],1,'Net revenue is what you actually keep after the retailer, distributor and trade spend. Dividing by shelf price or invoice price uses a bigger number, so your margin looks smaller than it is.'),hint:'Use the revenue line that already has trade spend taken out.'},
+  G(p=>numQ(`Net revenue ${money(p.A.net)}, COGS ${money(p.A.cogs)}. Gross profit $?`,p.A.gm,`${money(p.A.net)} − ${money(p.A.cogs)} = ${money(p.A.gm)}.`,'Subtract COGS from net revenue.')),
+  G(p=>numQ('Same product. Gross margin as a % of net revenue?',p.A.g,`${money(p.A.gm)} ÷ ${money(p.A.net)} = ${p.A.g}%. A ten is ${money(p.A.net/10)}, and ${p.A.g/10} of them make ${money(p.A.gm)}.`,`A ten is ${money(p.A.net/10)}. How many fit into the gross profit dollars?`,{pre:'',suf:'%',tol:1})),
+  {...L('Estimate it in your head',`<p>Here's a quick way to estimate gross margin in a meeting: count tens again.</p>
+   <p>Find 10% of net revenue. On the bar, a ten of $2.04 is about <b>$0.20</b>.</p>
+   ${gmViz(2.04,1.20)}
+   <p>Your $0.84 of gross profit is four tens ($0.80) plus a little. So gross margin is about <b>40%</b>; the exact answer is 41%.</p>`),kick:'Mechanics 2 of 3'},
+  G(p=>numQ(`Net revenue ${money(p.B.net)}, COGS ${money(p.B.cogs)}. Gross margin %?`,p.B.g,`${money(p.B.net)} − ${money(p.B.cogs)} = ${money(p.B.gm)}. A ten is ${money(p.B.net/10)}; ${p.B.g/10} tens make ${money(p.B.gm)}, so ${p.B.g}%.`,`Find gross profit dollars first. Then each ten is ${money(p.B.net/10)}.`,{pre:'',suf:'%',tol:1})),
+  G(p=>{const E=p.E,ten=E.net/10;return numQ(`Net revenue ${money(E.net)}, COGS ${money(E.cogs)}. Gross margin % (nearest whole number)?`,E.pct,`${money(E.net)} − ${money(E.cogs)} = ${money(E.gm)}. A ten is ${money(ten)}, so ${money(E.gm)} is about ${(E.gm/ten).toFixed(1)} tens, or ${E.pct}%.`,`A ten is ${money(ten)}. Count how many tens fit into the gross profit dollars, then estimate the leftover.`,{pre:'',suf:'%',tol:1})}),
+  {...L('Same dollars, three answers',`<p>Divide the same $0.84 of gross profit by three different numbers and you get three different answers.</p>
+   <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="The same 84 cents divided by 5 dollars shelf is 17 percent, by 2 dollars 40 invoice price is 35 percent, by 2 dollars 4 cents net revenue is 41 percent. Only the last is gross margin"><text x="0.0" y="12.0" text-anchor="start" font-size="10.5" font-weight="400" fill="#A49FD0" font-family="Sora">Same $0.84 of gross profit, three answers</text><text x="0.0" y="32.0" text-anchor="start" font-size="9.5" font-weight="400" fill="#A49FD0" font-family="Sora">÷ $5.00 shelf price</text><rect x="0" y="37" width="250" height="18" rx="5" fill="#2E2A55"/><rect x="0" y="37" width="42" height="18" rx="5" fill="#8C86C4"/><text x="258.0" y="50.0" text-anchor="start" font-size="11" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">17%</text><text x="0.0" y="74.0" text-anchor="start" font-size="9.5" font-weight="400" fill="#A49FD0" font-family="Sora">÷ $2.40 invoice price</text><rect x="0" y="79" width="120" height="18" rx="5" fill="#2E2A55"/><rect x="0" y="79" width="42" height="18" rx="5" fill="#8C86C4"/><text x="128.0" y="92.0" text-anchor="start" font-size="11" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">35%</text><text x="0.0" y="116.0" text-anchor="start" font-size="9.5" font-weight="600" fill="#F2F0FF" font-family="Sora">÷ $2.04 net revenue</text><rect x="0" y="121" width="102" height="18" rx="5" fill="#2E2A55"/><rect x="0" y="121" width="42" height="18" rx="5" fill="#C8FF5A"/><rect x="-1" y="120" width="104" height="20" rx="6" fill="none" stroke="#C8FF5A" stroke-width="1.5"/><text x="110.0" y="134.0" text-anchor="start" font-size="11" font-weight="700" fill="#C8FF5A" font-family="JetBrains Mono">41%</text></svg></div>
+   <p>Only the last one is gross margin.</p>
+   <p>Dividing by the $5.00 shelf price gives 17%, which makes you look worse than you are.</p>
+   <p>The opposite trap: skip trade spend and take COGS straight off the $2.40 invoice price.</p>
+   <p>($2.40 − $1.20) ÷ $2.40 = 50%, which makes you look better than you are.</p>`),kick:'Mechanics 3 of 3'},
+  G(p=>{const T=p.T,trap=Math.round(T.gm/T.shelf*100);return mcQ(`Shelf ${money(T.shelf)}, net revenue ${money(T.net)}, COGS ${money(T.cogs)}. Gross margin %?`,`${T.g}%`,[`${trap}%`,`${100-T.g}%`,`${Math.round(T.cogs/T.shelf*100)}%`],`${money(T.net)} − ${money(T.cogs)} = ${money(T.gm)}, and ${money(T.gm)} ÷ ${money(T.net)} = ${T.g}%. ${trap}% is the trap answer: it divides by shelf price.`,'Shelf price is a distractor here. Which number goes on the bottom?',k=>`${T.g+5*k}%`)}),
+  {...MC('Gross margin fell from 42% to 36%. COGS per unit was flat. Most likely cause?',['COGS went up','Freight costs rose','Trade spend rose, so net revenue per unit fell','Volume grew'],2,'With COGS flat, a smaller net revenue means COGS takes a bigger share of each dollar. Freight sits below gross margin, so it can\'t explain this.'),hint:'If COGS didn\'t move, something changed in the number you divide by. What shrinks net revenue?'},
+  {...MC('Which of these is part of COGS?',['Ingredients and packaging','Freight to the retailer','Trade spend','Sales team salaries'],0,'COGS is the cost of making the product: ingredients, packaging and the co-packer\'s fee. In this course freight sits below gross margin, trade spend comes off before net revenue, and salaries are operating costs.'),hint:'COGS is the cost of making the product, nothing after it leaves the plant.'},
+  {...MC('A 41% gross margin tells you…',['You keep 41¢ of each net revenue dollar after paying to make the product','You keep 41¢ of each shelf dollar','Your profit after all costs is 41%','The retailer keeps 41%'],0,'Gross margin is gross profit as a percent of net revenue. Freight, salaries and marketing still have to come out of that 41¢.'),hint:'Gross margin is measured on net revenue, and only COGS has come out so far.'}
  ]},
- {id:'u1l5',name:'Price & breakeven',sub:'Elasticity as a decision rule',setup:()=>{
+ {id:'u1l5',name:'Price elasticity',sub:'Profit per unit vs. units sold',setup:()=>{
    const s=pk([4,5,6,8]),inc=pk([0.50,1.00]),m=pk([30,35,40]),c=pk([0.40,0.50,0.60,0.80]),add=r2(inc*(100-m)/100);
    return{s,inc,m,c,add,n:r2(c+add),units:pk([100000,200000,500000]),v:pk([5,10,15,20])}},items:[
-  L('How much volume can you lose?',`<p>A price increase only adds what <b>you keep</b>: price change × (1 − retailer margin).</p><p><b>Breakeven volume</b> = old contribution per unit ÷ new contribution per unit. Volume you can lose = 1 − that.</p><p><b>Price cut:</b> extra volume needed = old contribution ÷ new contribution − 1.</p><p><b>Elasticity</b> = % change in volume ÷ % change in price.</p><div class="tip">Test price in matched stores for 8 to 12 weeks. Watch velocity <i>and</i> repeat.</div>`),
+  {...L('',`<p>Your profit is a rectangle: <b>what you make on each unit</b> (height) × <b>how many units you sell</b> (width).</p>
+   <div class="fig"><svg viewBox="0 0 300 170" role="img" aria-label="Three profit rectangles of equal area: today, a taller narrower one after a price increase, and a shorter wider one after a price cut">
+    <line x1="10" y1="140" x2="290" y2="140" stroke="#3B3570" stroke-width="1.5"/>
+    <rect x="16" y="76" width="72" height="64" rx="6" fill="#7A2CF5"/><text x="52" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#F2F0FF" font-family="Sora">Today</text>
+    <rect x="112" y="52" width="54" height="88" rx="6" fill="#FF7A45"/><text x="139" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="#1A0B05" font-family="Sora">Price ↑</text>
+    <rect x="188" y="94" width="100" height="46" rx="6" fill="#2EE6A8"/><text x="238" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="#062019" font-family="Sora">Price ↓</text>
+    <text x="52" y="157" text-anchor="middle" font-size="10" fill="#A49FD0" font-family="Sora">$80</text><text x="139" y="157" text-anchor="middle" font-size="10" fill="#A49FD0" font-family="Sora">$80</text><text x="238" y="157" text-anchor="middle" font-size="10" fill="#A49FD0" font-family="Sora">$80</text>
+    <text x="150" y="20" text-anchor="middle" font-size="10.5" fill="#A49FD0" font-family="Sora">Same profit, three shapes</text>
+   </svg><div class="legend"><span>↕ profit per unit</span><span>↔ units sold</span></div></div>
+   <p>Raise price and each unit earns more, but some shoppers walk. Cut price and more shoppers buy, but each unit earns less. <b>Price elasticity</b> is how strongly shoppers react.</p>
+   <p class="so"><b>Why it matters:</b> price is the fastest lever on profit. Before any change, a buyer or investor will ask: what happens to volume?</p>
+   <ul class="steps"><li><span>1</span>Raise the price: how many sales can you lose?</li><li><span>2</span>Cut the price: how many more must you sell?</li><li><span>3</span>Will shoppers actually react that much?</li></ul>`),kick:'Chapter concept',hero:'Every price change is a trade: <b>more profit per unit, or more units.</b> You rarely get both.'},
+  {...L('Raise the price. How many sales can you lose?',`<p>You sell a <b>$5.00</b> snack bar. The retailer keeps <b>40%</b>. After costs you clear <b>$0.80 a bar</b>. At 100 bars a week, that's <b>$80</b>.</p>
+   <p>You raise the shelf price <b>50¢</b> to $5.50. The retailer takes its 40% of that too:</p>
+   <div class="fig"><svg viewBox="0 0 300 64" role="img" aria-label="The 50 cent increase splits into 30 cents for you and 20 cents for the retailer">
+    <text x="0" y="12" font-size="10.5" fill="#A49FD0" font-family="Sora">The extra 50¢</text>
+    <rect x="0" y="20" width="180" height="30" rx="7" fill="#7A2CF5"/><rect x="180" y="20" width="120" height="30" rx="7" fill="#FF7A45"/><rect x="174" y="20" width="12" height="30" fill="#FF7A45"/>
+    <text x="90" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">You 30¢</text><text x="240" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#1A0B05" font-family="JetBrains Mono">Retailer 20¢</text>
+   </svg></div>
+   <p>Now you clear <b>$1.10 a bar</b>. To still make $80 you only need $80 ÷ $1.10 = <b>73 bars</b>.</p>
+   <div class="fig"><svg viewBox="0 0 300 168" role="img" aria-label="Before: 100 bars at 80 cents. After: 73 bars at 1 dollar 10, the same 80 dollars, with 27 bars of room to lose">
+    <line x1="6" y1="140" x2="294" y2="140" stroke="#3B3570" stroke-width="1.5"/>
+    <rect x="10" y="84" width="120" height="56" rx="6" fill="#7A2CF5"/><text x="70" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">$0.80 × 100</text>
+    <text x="70" y="157" text-anchor="middle" font-size="10" fill="#A49FD0" font-family="Sora">Before · $80</text>
+    <rect x="160" y="63" width="88" height="77" rx="6" fill="#FF7A45"/><rect x="248" y="63" width="32" height="77" rx="6" fill="none" stroke="#FF5E7E" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="204" y="105" text-anchor="middle" font-size="11" font-weight="700" fill="#1A0B05" font-family="JetBrains Mono">$1.10 × 73</text>
+    <text x="264" y="98" text-anchor="middle" font-size="10" font-weight="700" fill="#FF8DA4" font-family="JetBrains Mono">27</text><text x="264" y="111" text-anchor="middle" font-size="8.5" fill="#FF8DA4" font-family="Sora">can go</text>
+    <text x="220" y="157" text-anchor="middle" font-size="10" fill="#A49FD0" font-family="Sora">After · still $80</text>
+   </svg></div>
+   <div class="short"><b>Shortcut:</b> old ÷ new is the share of volume you must keep.<br><span class="f">$0.80 ÷ $1.10 = 73% → you can lose 27%</span></div>`),kick:'Mechanics 1 of 3'},
   G(p=>numQ(`Shelf price goes from ${money(p.s)} to ${money(p.s+p.inc)}. The retailer keeps ${p.m}%. How much more contribution do you make per unit?`,p.add,
     `The retailer takes ${p.m}% of the increase too. ${money(p.inc)} × ${(100-p.m)/100} = ${money(p.add)}.`,`You only keep ${100-p.m}% of any shelf price increase.`)),
   G(p=>{const keep=p.c/p.n,a=r1((1-keep)*100);return numQ(`So contribution goes from ${money(p.c)} to ${money(p.n)} a unit. Max volume you can lose before total contribution falls?`,a,
@@ -537,8 +663,49 @@ const UNITS=[
     `${(p.units*(1-p.v/100)).toLocaleString('en-US')} units × ${money(p.n)} = $${after}K, versus $${r1(before)}K before. ${diff>=0?`Up $${diff}K: the increase pays even after losing volume.`:`Down $${Math.abs(diff)}K: you lost more volume than the price could cover.`}`,
     `Shrink volume by ${p.v}% first, then multiply by the new contribution per unit. Divide by 1,000 for $K.`,{suf:'K',tol:0.5})}),
   G(()=>{const o=pk([0.05,0.06,0.08,0.10]),n=pk([0.20,0.24,0.25,0.30]),keep=o/n,a=r1((1-keep)*100);return numQ(`Thin margin: contribution goes from ${money(o)} to ${money(n)} a unit. Max volume you can lose?`,a,`${money(o)} ÷ ${money(n)} = ${Math.round(keep*100)}% of volume needed. You can lose about ${Math.round(a)}%. Thin-margin brands gain the most from price.`,'Same formula: old ÷ new is the share of volume you must keep.',{pre:'',suf:'%',tol:1})}),
+  {...L('Cut the price. How many more must you sell?',`<p>Same bar, now on promo at <b>$4.50</b>. The retailer still keeps 40%, so you give up 30¢ and clear just <b>$0.50 a bar</b>.</p>
+   <p>To make your $80 you need $80 ÷ $0.50 = <b>160 bars</b>.</p>
+   <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="Before: 100 bars at 80 cents. After the cut: 160 bars at 50 cents for the same 80 dollars; the extra 60 bars are highlighted">
+    <line x1="6" y1="122" x2="294" y2="122" stroke="#3B3570" stroke-width="1.5"/>
+    <rect x="10" y="58" width="100" height="64" rx="6" fill="#7A2CF5"/><text x="60" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">$0.80×100</text>
+    <text x="60" y="139" text-anchor="middle" font-size="10" fill="#A49FD0" font-family="Sora">Before · $80</text>
+    <rect x="126" y="82" width="100" height="40" rx="6" fill="#2EE6A8"/><rect x="226" y="82" width="60" height="40" rx="6" fill="#FF5E7E"/><rect x="220" y="82" width="12" height="40" fill="#FF5E7E"/>
+    <text x="176" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#062019" font-family="JetBrains Mono">$0.50×100</text><text x="256" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#2A0712" font-family="JetBrains Mono">+60</text>
+    <text x="206" y="139" text-anchor="middle" font-size="10" fill="#A49FD0" font-family="Sora">After · 160 bars to stay at $80</text>
+   </svg></div>
+   <p>A <b>10% price cut</b> needs <b>60% more volume</b> just to stand still. Anything less and the promo loses money.</p>
+   <div class="short"><b>Shortcut:</b> old ÷ new − 1 is the extra volume you need.<br><span class="f">$0.80 ÷ $0.50 − 1 = 60%</span></div>
+   <p class="so"><b>Coming up:</b> this is why most promos don't pay back. The Trade spend unit goes deeper.</p>`),kick:'Mechanics 2 of 3'},
   G(()=>{const o=pk([0.60,0.80,1.00,1.20]),n=r2(o-pk([0.20,0.25,0.30])),a=r1((o/n-1)*100);return numQ(`Now a price cut: contribution drops from ${money(o)} to ${money(n)} a unit. How much must volume rise just to break even?`,a,
     `${money(o)} ÷ ${money(n)} = ${r2(o/n)}×, so you need about ${Math.round(a)}% more units just to stand still. That's the bar every promo has to clear.`,'Old contribution ÷ new contribution tells you how many times your old volume you need. Subtract 1.',{pre:'',suf:'%',tol:1})}),
+  {...L('Will shoppers actually react that much?',`<p>You now know your <b>cushion</b>: lose under 27% of volume and the price increase pays. Elasticity tells you how much you'll really lose.</p>
+   <div class="short"><b>Elasticity</b> = % change in volume ÷ % change in price</div>
+   <p>In plain terms: <b>for every 1% you raise price, how much volume do you lose?</b> The minus sign just means they move in opposite directions: price goes up, volume goes down.</p>
+   <p>Say your bar's elasticity is <b>−0.5</b>. That means every 1% of price costs you about half a percent of volume:</p>
+   <div class="fig"><svg viewBox="0 0 300 118" role="img" aria-label="At an elasticity of minus 0.5: a 1 percent price increase loses 0.5 percent of volume; a 10 percent increase, 5 dollars to 5.50, loses 5 percent of volume">
+    <text x="0" y="12" font-size="10.5" fill="#A49FD0" font-family="Sora">At −0.5</text>
+    <text x="0" y="40" font-size="11" fill="#F2F0FF" font-family="Sora">Price +1%</text><rect x="78" y="28" width="20" height="16" rx="4" fill="#FF7A45"/>
+    <text x="150" y="40" font-size="11" fill="#F2F0FF" font-family="Sora">→ volume −0.5%</text><rect x="262" y="28" width="10" height="16" rx="4" fill="#FF5E7E"/>
+    <line x1="0" y1="58" x2="300" y2="58" stroke="#3B3570" stroke-dasharray="3 4"/>
+    <text x="0" y="86" font-size="11" fill="#F2F0FF" font-family="Sora">Price +10%</text>
+    <rect x="78" y="74" width="200" height="16" rx="4" fill="#FF7A45" opacity=".25"/><rect x="78" y="74" width="200" height="16" rx="4" fill="none" stroke="#FF7A45"/>
+    <text x="178" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFB08C" font-family="JetBrains Mono">$5.00 → $5.50</text>
+    <text x="0" y="110" font-size="11" fill="#F2F0FF" font-family="Sora">Volume</text>
+    <rect x="78" y="98" width="100" height="16" rx="4" fill="#FF5E7E"/><text x="128" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2A0712" font-family="JetBrains Mono">−5%</text>
+   </svg></div>
+   <p>So your 10% increase costs about 10 × 0.5 = <b>5% of volume</b>: 100 bars becomes about 95.</p>
+   <p class="so"><b>Where the number comes from:</b> your own history of price changes and promos, a store test, or category data from a provider like Circana or Nielsen. You don't calculate it once; you estimate it, then check it.</p>
+   <div class="fig"><svg viewBox="0 0 300 92" role="img" aria-label="Volume you can lose: a cushion from 0 to 27 percent. Expected loss of 5 percent sits well inside it">
+    <text x="0" y="12" font-size="10.5" fill="#A49FD0" font-family="Sora">Volume lost after a 10% increase</text>
+    <rect x="0" y="24" width="300" height="26" rx="8" fill="#2E2A55"/><rect x="0" y="24" width="162" height="26" rx="8" fill="#2EE6A8" opacity=".9"/>
+    <text x="81" y="41" text-anchor="middle" font-size="10.5" font-weight="700" fill="#062019" font-family="Sora">Cushion: 0–27%</text>
+    <text x="232" y="41" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FF8DA4" font-family="Sora">Loses money</text>
+    <line x1="30" y1="18" x2="30" y2="56" stroke="#F2F0FF" stroke-width="2.5"/>
+    <text x="30" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">5%</text><text x="30" y="86" text-anchor="middle" font-size="9" fill="#A49FD0" font-family="Sora">expected</text>
+    <text x="162" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#C8FF5A" font-family="JetBrains Mono">27%</text><text x="162" y="86" text-anchor="middle" font-size="9" fill="#A49FD0" font-family="Sora">breakeven</text>
+   </svg></div>
+   <p><b>Inelastic</b> (between 0 and −1): volume falls less than price rises, so the increase pays. <b>Elastic</b> (beyond −1): shoppers leave fast, so be careful.</p>
+   <p class="so"><b>Before a real increase:</b> test it in matched stores for 8 to 12 weeks. Watch repeat purchases, not just sales; loyal buyers leave slowly.</p>`),kick:'Mechanics 3 of 3'},
   MC('Best way to test a price increase?',['Raise it everywhere and watch sales','Matched test vs control stores for 8 to 12 weeks','Ask the buyer what they think','Run a consumer survey'],1,'Controlled test isolates price from seasonality, distribution changes and promo overlap.'),
   MC('After a price increase, velocity held but repeat rate fell. What does that tell you?',['Price worked','Price hurt you quietly','Distribution grew','Nothing'],1,'Trial held, loyalty slipped. Velocity will follow repeat down a few months later.'),
   G(()=>{let pr,v;do{pr=pk([5,8,10,20]);v=pk([2,4,6,10,15,30])}while(v===pr);const e=-v/pr;return mcQ(`Price up ${pr}%, volume down ${v}%. Elasticity?`,elas(e),[elas(-pr/v),elas(v/pr),elas(-v)],`−${v}% ÷ ${pr}% = ${elas(e)}. ${v<pr?'Inelastic: volume falls less than price rises, so revenue goes up.':'Elastic: volume falls faster than price rises, so revenue goes down.'}`,'Volume change divided by price change. Watch the sign.',k=>elas(e-k))})
@@ -753,7 +920,7 @@ async function initAccount(){
 }
 function overlay(title){
   const ov=document.createElement('div');ov.className='review';ov.setAttribute('role','dialog');ov.setAttribute('aria-label',title);
-  ov.innerHTML=`<div class="wrap"><div class="revhead"><h2>${title}</h2><button class="back" data-close>Close</button></div><div class="ovbody"></div></div>`;
+  ov.innerHTML=`<div class="wrap"><div class="revhead"><h2>${title}</h2><button class="back" data-close>Close</button></div><div class="ovbody"></div>${DISC}</div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
   const close=()=>{ov.remove();document.body.style.overflow='';if(!P)show()};
   ov.querySelector('[data-close]').onclick=close;ov.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
@@ -836,7 +1003,7 @@ let TAB='learn',BOARD='week';
 const TABS=[['learn','Learn','thome'],['speed','Speed','timer'],['progress','Progress','tchart'],['ranks','Ranks','ttrophy']];
 function show(tab){if(tab)TAB=tab;P=null;({learn:home,speed:speedPage,progress:progressPage,ranks:ranksPage}[TAB]||home)()}
 function mount(html){
-  app.innerHTML=`<div class="wrap">${html}</div><nav class="tabs" aria-label="Sections">${TABS.map(([k,l,ic])=>`<button data-tab="${k}"${TAB===k?' aria-current="page"':''}>${ICON[ic]}<span>${l}</span></button>`).join('')}</nav>`;
+  app.innerHTML=`<div class="wrap">${html}${html.includes('class="credit"')?'':DISC}</div><nav class="tabs" aria-label="Sections">${TABS.map(([k,l,ic])=>`<button data-tab="${k}"${TAB===k?' aria-current="page"':''}>${ICON[ic]}<span>${l}</span></button>`).join('')}</nav>`;
   app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
   const m=document.getElementById('me');if(m)m.onclick=()=>openAccount();
   window.scrollTo(0,0);
@@ -883,7 +1050,7 @@ function home(){
     });
     h+=`</div></section>`;
   });
-  h+=`<footer class="credit"><p>Built by Jake Sloan to stay sharp on CPG finance, and shared for anyone who wants the reps.</p><p>For practice and education only. Examples are simplified and are not financial, legal or tax advice.</p><button class="ghost" id="reset">Reset progress</button></footer>`;
+  h+=`<footer class="credit"><p>Built by Jake Sloan to stay sharp on CPG finance, and shared for anyone who wants the reps.</p><p>For entertainment purposes only. Not legal or financial advice. Examples are simplified.</p><button class="ghost" id="reset">Reset progress</button></footer>`;
   mount(h);
   const gn=app.querySelector('.gname');if(gn)gn.textContent=ME.name+'.';
   app.querySelectorAll('.node').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked'))return;startLesson(allLessons.find(x=>x.id===b.dataset.l))});
@@ -1010,7 +1177,7 @@ function render(){
   const pct=Math.round(P.cleared/P.total*100);
   let body='';
   if(it.t==='learn'){
-    body=`<span class="kicker">New concept</span><div class="learn"><h3>${it.title}</h3>${it.body}</div>`;
+    body=`<span class="kicker">${it.kick||'New concept'}</span>${it.hero?`<div class="idea"><span class="cap">The one idea</span><p>${it.hero}</p></div>`:''}<div class="learn">${it.title?`<h3>${it.title}</h3>`:''}${it.body}</div>`;
   }else if(it.t==='mc'){
     body=`<span class="kicker">${it.retry?'Try this one again':'Choose one'}</span><p class="qtext">${it.q}</p><div class="opts">${it.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
   }else{
@@ -1018,7 +1185,7 @@ function render(){
      <label class="numrow" for="ans">${it.pre?`<span class="unitlbl">${it.pre}</span>`:''}<input id="ans" inputmode="decimal" autocomplete="off" placeholder="0">${it.suf?`<span class="unitlbl">${it.suf}</span>`:''}</label>
      <span class="hint">Say the inputs back first. Round to the cent.</span>`;
   }
-  app.innerHTML=`<div class="wrap"><div class="player"><div class="ptop"><button class="xbtn" id="quit" aria-label="Quit lesson">${ICON.x}</button><div class="prog"><i style="width:${pct}%"></i></div>${notes.length&&it.t!=='learn'?`<button class="notesbtn" id="notes" aria-label="Review lesson notes">${ICON.book}<span>Notes</span></button>`:''}${heartsHtml()}</div>${body}</div></div>
+  app.innerHTML=`<div class="wrap"><div class="player"><div class="ptop"><button class="xbtn" id="quit" aria-label="Quit lesson">${ICON.x}</button><div class="prog"><i style="width:${pct}%"></i></div>${notes.length&&it.t!=='learn'?`<button class="notesbtn" id="notes" aria-label="Review lesson notes">${ICON.book}<span>Notes</span></button>`:''}${heartsHtml()}</div>${body}${DISC}</div></div>
    <div class="foot" id="foot"><div class="footin"><div id="fb" hidden></div><div class="btnrow">${it.t==='learn'&&P.seen&&P.seen.length?'<button class="back" id="back">Back</button>':''}<button class="cta" id="go" ${it.t==='learn'?'':'disabled'}>${it.t==='learn'?'Got it':'Check'}</button></div></div></div>`;
   const nb=document.getElementById('notes');if(nb)nb.onclick=()=>openNotes(notes);
   const bb=document.getElementById('back');if(bb)bb.onclick=()=>{P.queue.unshift(P.seen.pop());P.cleared--;render();window.scrollTo(0,0)};
@@ -1076,7 +1243,7 @@ function render(){
 }
 function openNotes(notes){
   const ov=document.createElement('div');ov.className='review';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Lesson notes');
-  ov.innerHTML=`<div class="wrap"><div class="revhead"><h2>Lesson notes</h2><button class="back" id="closeNotes">Back to question</button></div>${notes.map(n=>`<div class="learn"><h3>${n.title}</h3>${n.body}</div>`).join('')}</div>`;
+  ov.innerHTML=`<div class="wrap"><div class="revhead"><h2>Lesson notes</h2><button class="back" id="closeNotes">Back to question</button></div>${notes.map(n=>`<div class="learn"><h3>${n.title||n.hero||''}</h3>${n.body}</div>`).join('')}${DISC}</div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
   const close=()=>{ov.remove();document.body.style.overflow=''};
   ov.querySelector('#closeNotes').onclick=close;ov.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
@@ -1123,7 +1290,7 @@ function finish(pass){
   const win=pass||mode==='speed';
   app.innerHTML=`<div class="wrap"><div class="result"><div class="burst${win?'':' fail'}"><i class="r1"></i><i class="r2"></i><span class="medal">${win?ICON.star:ICON.heart}</span></div><h2>${title}</h2><p>${sub}</p>
    <div class="tiles${win?' win':''}">${tiles.map(([v,l])=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
-   <div class="gstreak">${ICON.flame}<div><b>${S.streak}-day streak</b><small>Level ${level()} · ${S.xp} XP total</small></div></div></div>${reportCard(P.log||[])}</div>
+   <div class="gstreak">${ICON.flame}<div><b>${S.streak}-day streak</b><small>Level ${level()} · ${S.xp} XP total</small></div></div></div>${reportCard(P.log||[])}${DISC}</div>
    <div class="foot"><div class="footin"><button class="cta" id="cont">Continue</button><button class="ghost" id="again">${mode==='speed'?'Another speed round':'Retry with new numbers'}</button></div></div>`;
   document.getElementById('cont').onclick=()=>show();
   const a=document.getElementById('again');if(a)a.onclick=()=>mode==='speed'?startSpeed():startLesson(lesson);
