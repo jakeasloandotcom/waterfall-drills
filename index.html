@@ -664,7 +664,8 @@ const UNITS=[
     `Shrink volume by ${p.v}% first, then multiply by the new contribution per unit. Divide by 1,000 for $K.`,{suf:'K',tol:0.5})}),
   G(()=>{const o=pk([0.05,0.06,0.08,0.10]),n=pk([0.20,0.24,0.25,0.30]),keep=o/n,a=r1((1-keep)*100);return numQ(`Thin margin: contribution goes from ${money(o)} to ${money(n)} a unit. Max volume you can lose?`,a,`${money(o)} ÷ ${money(n)} = ${Math.round(keep*100)}% of volume needed. You can lose about ${Math.round(a)}%. Thin-margin brands gain the most from price.`,'Same formula: old ÷ new is the share of volume you must keep.',{pre:'',suf:'%',tol:1})}),
   {...L('Cut the price. How many more must you sell?',`<p>Same bar, now on promo at <b>$4.50</b>. The retailer still keeps 40%, so you give up 30¢ and clear just <b>$0.50 a bar</b>.</p>
-   <p>To make your $80 you need $80 ÷ $0.50 = <b>160 bars</b>.</p>
+   <p>Before, 100 bars a week at $0.80 made you <b>$80</b>.</p>
+   <p>To make that same $80 at $0.50 a bar, you need $80 ÷ $0.50 = <b>160 bars</b>, 60 more than before.</p>
    <div class="fig"><svg viewBox="0 0 300 150" role="img" aria-label="Before: 100 bars at 80 cents. After the cut: 160 bars at 50 cents for the same 80 dollars; the extra 60 bars are highlighted">
     <line x1="6" y1="122" x2="294" y2="122" stroke="#3B3570" stroke-width="1.5"/>
     <rect x="10" y="58" width="100" height="64" rx="6" fill="#7A2CF5"/><text x="60" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#F2F0FF" font-family="JetBrains Mono">$0.80×100</text>
