@@ -54,3 +54,21 @@ create policy "Players update their own progress" on public.progress
 alter table public.profiles add column if not exists week_xp integer not null default 0 check (week_xp >= 0 and week_xp <= 1000000);
 alter table public.profiles add column if not exists week_start date;
 create index if not exists profiles_week_idx on public.profiles (week_start, week_xp desc);
+
+-- Chapter requests (added with the locked "coming soon" units).
+-- Anyone can send one; nobody can read them through the app. You read them in Supabase:
+--   select chapter, count(*) from public.chapter_requests where chapter <> 'Idea' group by 1 order by 2 desc;
+--   select note, created_at from public.chapter_requests where chapter = 'Idea' order by created_at desc;
+create table if not exists public.chapter_requests (
+  id bigserial primary key,
+  chapter text not null check (char_length(chapter) between 1 and 120),
+  note text not null default '' check (char_length(note) <= 400),
+  user_id uuid references auth.users on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table public.chapter_requests enable row level security;
+grant insert on public.chapter_requests to anon, authenticated;
+grant usage on sequence public.chapter_requests_id_seq to anon, authenticated;
+drop policy if exists "Anyone can request a chapter" on public.chapter_requests;
+create policy "Anyone can request a chapter" on public.chapter_requests
+  for insert to anon, authenticated with check (user_id is null or user_id = (select auth.uid()));

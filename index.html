@@ -295,6 +295,15 @@ button.gcard:active{transform:scale(.99)}
 .node.next{outline:2px solid var(--coral);outline-offset:0}
 .node.next .disc{background:var(--hot);color:#1A0620;outline:0}
 .node.locked{opacity:.45}.node.locked .disc{background:var(--card2);color:var(--muted);box-shadow:none}
+.soonnote{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+.soonunit .unithead .eyebrow{color:var(--muted);display:flex;align-items:center;gap:6px}.soonunit .unithead .eyebrow svg{width:12px;height:12px}
+.node.soon{display:flex;align-items:center;cursor:default}.node.soon .disc{color:var(--muted)}.node.soon .nlabel b,.node.soon .nlabel small{opacity:.7}
+.grp{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 4px 0}
+.want{flex:none;border:1.5px solid var(--coral);color:var(--coral);background:none;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.want.on{border-color:var(--lime);color:var(--lime);cursor:default}
+.ask{margin-top:18px;display:grid;gap:6px}.ask b{font-size:15px}.ask small{color:var(--muted);font-size:13px}
+.ask textarea{width:100%;box-sizing:border-box;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;resize:vertical}
+.askrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.askrow span{color:var(--muted);font-size:13px}.askrow .cta{width:auto;padding:10px 20px}
 .node:active .disc{transform:none;box-shadow:none}
 .nlabel{flex:1;min-width:0}.nlabel b{font-size:14px}.nlabel small{font-size:12px}
 .node .go{background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:700;flex:none}
@@ -890,6 +899,21 @@ const UNITS=[
   mcQ('How should you measure a promo\'s lift?','Against a baseline from comparable non-promo weeks, net of the post-promo dip',['Promo week sales vs the same week last year','Total units sold during the promo','What the retailer\'s buyer reports'],'Shoppers stock up, then buy less after. True lift subtracts that dip and compares against what you\'d have sold anyway.','What happens to sales the week after shoppers stock up?')
  ]}
 ]},
+{id:'upr',name:'Promotions',score:'Pick it, predict it, prove it',soon:true,lessons:[
+ {code:'PR.1',id:'pr1',name:'Promotion types',sub:'Features, displays and demos'},
+ {code:'PR.2',id:'pr2',name:'Predicting lift',sub:'What a promo should add'},
+ {code:'PR.3',id:'pr3',name:'Post-event analysis',sub:'Did it pay for itself?'}
+]},
+{id:'upl',name:'P&L basics',score:'What each line on a P&L tells you',soon:true,lessons:[
+ {code:'P.1',id:'p1',name:'Reading a P&L top to bottom',sub:'What each line answers'},
+ {code:'P.2',id:'p2',name:'Variable vs fixed costs',sub:'What moves with volume'},
+ {code:'P.3',id:'p3',name:'Opex vs capex',sub:'Spend now, or spread it out'}
+]},
+{id:'urt',name:'Routes to market',score:'Who you pay to reach the shelf',soon:true,lessons:[
+ {code:'R.1',id:'r1',name:'The four routes',sub:'Who sits between you and the shelf'},
+ {code:'R.2',id:'r2',name:'Price changes by route',sub:'Where each dollar lands'},
+ {code:'R.3',id:'r3',name:'Choosing a route',sub:'Match the route to the brand'}
+]},
 {id:'u2',name:'Working capital',score:'Why growth eats cash',lessons:[
  {id:'u2l1',name:'Cash tied up',sub:'Inventory + receivables − payables',setup:()=>{const inv=pk([150,180,200,240,300]),ar=pk([90,110,140,160]),ap=pk([60,80,100,120]),g=pk([20,25,40,50]);return{inv,ar,ap,g,wc:inv+ar-ap}},items:[
   L('Why growth eats cash',`<p><b>Working capital = inventory (at cost) + receivables − payables.</b></p><ul><li>Inventory: valued at what you paid, not what you hope to sell it for.</li><li>Receivables: what retailers owe you.</li><li>Payables: what you owe co-man and suppliers.</li></ul><p>Grow sales and all three grow, so you fund the increase before growth pays you back.</p>`),
@@ -913,25 +937,23 @@ const UNITS=[
   MC('An "early-pay discount" means…',['You pay suppliers early for a discount','You give up ~2% to get paid in 10 days','Retailer pays you a bonus','A factoring fee'],1,'You trade a small discount for faster cash. Factoring is the lender version.')
  ]}
 ]},
-{id:'u3',name:'The capital stack',score:'Where the money comes from',lessons:[
- {id:'u3l1',name:'Cheapest money first',sub:'Terms, debt, then equity',items:[
+{id:'ufb',name:'Founder basics',score:'Raise money and keep what you own',soon:true,lessons:[
+ {grp:'The capital stack',code:'4.1',id:'u3l1',name:'Cheapest money first',sub:'Terms, debt, then equity',items:[
   L('The menu, cheapest to priciest',`<ol><li><b>Operational:</b> better supplier and retailer terms.</li><li><b>Debt:</b> PO financing, inventory loans / ABL, factoring, bank lines.</li><li><b>Convertibles:</b> SAFEs and notes that turn into equity later.</li><li><b>Equity:</b> angels, VC/growth funds, strategics.</li></ol><p>Equity is the most expensive: a permanent claim on every future dollar, plus terms and control.</p>`),
   MC('Why is equity the most expensive money?',['Highest interest rate','Permanent claim on all future value, plus terms and control','It\'s hardest to find','Banks charge fees'],1,'Debt ends when repaid. Equity takes its share of the exit forever.'),
   MC('PO financing is…',['A bank line of credit','A lender paying your co-man to fill a confirmed retail order','Selling invoices','A convertible note'],1,'Useful when you land a big order you can\'t fund. Needs a real purchase order.'),
   MC('Factoring is…',['Selling your invoices for cash now at a fee','A loan against inventory','Equity from a strategic','A board vote'],0,'You get cash today and the factor collects from the retailer.'),
   MC('A SAFE is…',['Debt you repay with interest','Money now that converts to equity at the next round','A board seat','A warehouse loan'],1,'It defers the valuation question, but it is still future dilution.'),
   MC('A key risk of taking money from a strategic (e.g., a big food company)?',['They never pay','They may limit who can buy you later','They require factoring','No risk'],1,'They can bring distribution, but their presence can chill other acquirers.')
- ]}
-]},
-{id:'u4',name:'Cap table protection',score:'Who owns what, who gets paid',lessons:[
- {id:'u4l1',name:'Dilution & pro rata',sub:'Who shrinks when you raise',setup:()=>({f:pk([5,5.5,7,7.5]),n:pk([2,3,4,5])}),items:[
+ ]},
+ {grp:'Cap table protection',code:'5.1',id:'u4l1',name:'Dilution & pro rata',sub:'Who shrinks when you raise',setup:()=>({f:pk([5,5.5,7,7.5]),n:pk([2,3,4,5])}),items:[
   L('New shares shrink everyone',`<table class="ledger"><tr><td>Holder</td><td>Before → After</td></tr><tr><td>Founder 6.0M</td><td>60% → 48%</td></tr><tr><td>Early investor 2.0M</td><td>20% → 16%</td></tr><tr><td>Option pool 2.0M</td><td>20% → 16%</td></tr><tr class="tot"><td>New fund 2.5M</td><td>0% → 20%</td></tr></table><p><b>Pro rata:</b> right to buy into a new round to hold your %. You pay cash for it.</p><p><b>Option pool:</b> shares reserved for employee equity, including yours.</p>`),
   G(p=>numQ(`Founder holds ${p.f}M of 10M shares. The round issues ${p.n}M new shares. Founder % after?`,r1(p.f/(10+p.n)*100),`${p.f} ÷ ${10+p.n} = ${r1(p.f/(10+p.n)*100)}%.`,'Divide founder shares by total shares after the round.',{pre:'',suf:'%',tol:0.5})),
   MC('Pro rata lets an existing investor…',['Avoid dilution for free','Buy into a new round to keep their %','Veto the round','Get paid first'],1,'They must put in real cash, and it shrinks room for new investors.'),
   MC('New fund requires the option pool topped up before it invests. Who absorbs that dilution?',['The new fund','Existing holders','Nobody','The co-man'],1,'"Pre-money pool" means founders and earlier investors pay for it.'),
   G(p=>numQ(`Same round. The new fund's % after?`,r1(p.n/(10+p.n)*100),`${p.n} ÷ ${10+p.n} = ${r1(p.n/(10+p.n)*100)}%.`,'Their new shares divided by total shares after the round.',{pre:'',suf:'%',tol:0.5}))
  ]},
- {id:'u4l2',name:'Valuation',sub:'Pre-money, post-money, lead',items:[
+ {code:'5.2',id:'u4l2',name:'Valuation',sub:'Pre-money, post-money, lead',items:[
   L('Price is set by percentage',`<p><b>Pre-money + new money = post-money.</b> New investors own new money ÷ post-money.</p><p>Share count is bookkeeping. The <b>lead investor</b> sets the terms; others follow; the board approves.</p><p>Multiples run on <b>net revenue</b>: roughly 2 to 4× for fast-growing, healthy-margin CPG.</p>`),
   G(()=>{const pre=pk([40,60,75,120]),m=pk([10,15,25,30]);return numQ(`$${pre}M pre-money, raising $${m}M. Post-money in $M?`,pre+m,`${pre} + ${m} = ${pre+m}.`,'Post-money is pre-money plus the cash coming in.',{pre:'$',suf:'M',tol:0.5})}),
   G(()=>{const pre=pk([15,20,30,45,90]),m=pk([5,10,15]);const a=r1(m/(pre+m)*100);return numQ(`$${pre}M pre-money, raising $${m}M. New investor %?`,a,`Post is $${pre+m}M. ${m} ÷ ${pre+m} = ${a}%.`,'Find post-money first, then new money ÷ post-money.',{pre:'',suf:'%',tol:0.5})}),
@@ -939,7 +961,7 @@ const UNITS=[
   MC('The lead investor…',['Writes the smallest check','Sets the round\'s terms and others follow','Is always the founder','Only does diligence'],1,'Talk to several leads in parallel to keep your leverage before the term sheet.'),
   MC('Main risk of taking the richest valuation offered?',['Too much cash','A down round if you can\'t grow into it','Lower taxes','None'],1,'A high bar now can trigger painful dilution and anti-dilution later.')
  ]},
- {id:'u4l3',name:'Liquidation preference',sub:'Who actually gets paid',setup:()=>{
+ {code:'5.3',id:'u4l3',name:'Liquidation preference',sub:'Who actually gets paid',setup:()=>{
    const inv=pk([5,8,10,12]),own=pk([15,20,25]),f=own/100,lo=r1(inv*pk([1.2,1.5,1.8])),hi=Math.round(inv/f*pk([1.5,2,2.5]));
    const i2=pk([4,6,8]),o2=pk([20,25,30]),cap=pk([2,3]),x2=pk([30,40,50]),part=i2+o2/100*(x2-i2),capped=Math.min(part,cap*i2),conv=o2/100*x2;
    return{inv,own,f,lo,hi,i2,o2,cap,x2,part,capped,conv,ans2:Math.max(capped,conv)}},items:[
@@ -951,16 +973,14 @@ const UNITS=[
   MC('A 3× cap on participating preferred…',['Gives the investor more','Limits total payout to 3× their money','Triples the preference','Only matters at small exits'],1,'It only bites at mid-size exits, where most CPG outcomes land.'),
   G(p=>numQ(`$${p.i2}M in for ${p.o2}%, participating, capped at ${p.cap}×. Exit $${p.x2}M. Investor takes ($M)?`,r2(p.ans2),`Participating: $${p.i2}M + ${p.o2}% of $${p.x2-p.i2}M = ${mM(p.part)}. The ${p.cap}× cap is $${p.cap*p.i2}M, so that route pays ${mM(p.capped)}. Converting pays ${p.o2}% of $${p.x2}M = ${mM(p.conv)}. Investor takes ${mM(p.ans2)}.`,'Work out the participating payout, check it against the cap, then compare with simply converting.',{pre:'$',suf:'M',tol:0.06}))
  ]},
- {id:'u4l4',name:'Board & anti-dilution',sub:'Control and down rounds',items:[
+ {code:'5.4',id:'u4l4',name:'Board & anti-dilution',sub:'Control and down rounds',items:[
   MC('Board is 2 founders, 2 investors, 1 independent. Who holds real power?',['Founders','Investors','Whoever picks or approves the independent','The CEO'],2,'The independent is the swing vote on every contested decision, including firing the CEO.'),
   MC('Protective provisions are…',['Founder perks','Investor vetoes on actions like new financing or a sale','Insurance','Option vesting'],1,'They can override who holds the seat majority.'),
   MC('Board deadlocks 2–2 with no independent. Biggest risk?',['Nothing changes','Contested decisions stall, including financing','The CEO gets more power','Shares double'],1,'A stalled board can starve the company of cash. Fix: an independent approved by both sides.'),
   MC('Who pays for an investor\'s anti-dilution protection?',['The new investor','The protected investor','Everyone else holding shares','The bank'],2,'Including you, the founders and the option pool.'),
   MC('The standard, gentler anti-dilution type is…',['Full ratchet','Weighted average','Participating','Pro rata'],1,'Full ratchet resets price all the way down. Brutal and rare. Always ask which.')
- ]}
-]},
-{id:'u5',name:'Executive equity',score:'What a grant is really worth',lessons:[
- {id:'u5l1',name:'Options & vesting',sub:'What your grant is really worth',setup:()=>({sh:pk([800,1000,1200,1500]),st:pk([0.50,1.00,1.50,2.00]),m:pk([15,18,21,24,30,36]),e:pk([6,9,11])}),items:[
+ ]},
+ {grp:'Leveraging equity',code:'6.1',id:'u5l1',name:'Options & vesting',sub:'What your grant is really worth',setup:()=>({sh:pk([800,1000,1200,1500]),st:pk([0.50,1.00,1.50,2.00]),m:pk([15,18,21,24,30,36]),e:pk([6,9,11])}),items:[
   G(p=>L('Reading your grant',`<ul><li><b>Option:</b> right to buy at a fixed <b>strike price</b>.</li><li><b>Vesting:</b> usually 4 years, 1-year cliff, then monthly.</li><li><b>Acceleration:</b> double trigger = vests on sale <i>and</i> termination.</li><li><b>Exercise window:</b> often 90 days after you leave; tax can apply.</li></ul><div class="tip">Setup for this run: ${p.sh.toLocaleString()}K shares, ${money(p.st)} strike, 4-year vest, 1-year cliff.</div>`)),
   G(p=>numQ(`Board replaces you at ${p.m} months. What % of the grant is vested?`,r1(p.m/48*100),`${p.m} ÷ 48 months = ${r1(p.m/48*100)}%.`,'Vesting runs over 48 months. You\'re past the cliff, so every month served counts.',{pre:'',suf:'%',tol:0.5})),
   G(p=>{const v=p.sh*p.m/48,c=r1(v*p.st);return numQ('Cost to exercise those vested shares, in $K?',c,`${r1(v).toLocaleString()}K vested shares × ${money(p.st)} = about $${c.toLocaleString()}K, before any tax.`,'Vested shares times the strike price.',{pre:'$',suf:'K',tol:Math.max(1,c*0.01)})}),
@@ -978,7 +998,7 @@ const KEY='waterfall-drills-public-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 // daily: {'YYYY-M-D': xp earned that day}, last 60 days.
 // stats: {lessonId: {runs, first, hint, miss, last}}: answers right first try / right after a hint / missed.
-const blankState=()=>({xp:0,done:{},streak:0,last:null,speedBest:null,daily:{},stats:{}});
+const blankState=()=>({xp:0,done:{},streak:0,last:null,speedBest:null,daily:{},stats:{},req:{}});
 let S=blankState();
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 function recordRun(id,log,xp){
@@ -1011,6 +1031,7 @@ function mergeState(a,b){ // keep the best of two progress records
   if(lb>la||(lb===la&&(b.streak||0)>(a.streak||0))){o.last=b.last;o.streak=b.streak||0}
   o.daily={...(a.daily||{})};for(const k in (b.daily||{}))o.daily[k]=Math.max(o.daily[k]||0,b.daily[k]);
   o.stats={...(a.stats||{})};for(const k in (b.stats||{})){const p=o.stats[k],q=b.stats[k];if(!p||(q.runs||0)>(p.runs||0))o.stats[k]=q}
+  o.req={...(a.req||{}),...(b.req||{})};
   return o;
 }
 async function loadAccount(session){
@@ -1027,6 +1048,10 @@ async function setName(raw){
   const {error}=await sb.from('profiles').upsert({id:ME.id,display_name:name,xp:Math.min(S.xp,1000000),updated_at:new Date().toISOString()});
   if(error)throw new Error(error.code==='23505'?'That name is taken. Try another.':'Could not save your name. Try again.');
   ME.name=name;pushCloud();
+}
+async function sendRequest(chapter,note){
+  if(!sb)return false;
+  try{const {error}=await sb.from('chapter_requests').insert({chapter:String(chapter).slice(0,120),note:String(note||'').slice(0,400),user_id:ME?ME.id:null});return !error}catch(e){return false}
 }
 async function nameTaken(name){
   const {data}=await sb.from('profiles').select('id').ilike('display_name',name.trim().replace(/[\\%_]/g,'\\$&')).limit(1);
@@ -1113,7 +1138,7 @@ function liveStreak(){if(!S.last)return 0;const y=new Date();y.setDate(y.getDate
 const level=()=>Math.floor(S.xp/100)+1;
 
 const app=document.getElementById('app');
-const allLessons=UNITS.flatMap(u=>u.lessons);
+const OPEN=UNITS.filter(u=>!u.soon),allLessons=OPEN.flatMap(u=>u.lessons);
 
 /* ---------- TABS & SHARED PIECES ----------
    Four tabs (Learn, Speed, Progress, Ranks) share a top bar and a floating tab bar.
@@ -1133,10 +1158,10 @@ function topbar(){const n=ME&&ME.name?ME.name:'';
 const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const acc=s=>{const n=(s.first||0)+(s.hint||0)+(s.miss||0);return n?((s.first||0)+0.5*(s.hint||0))/n:null}; // first try = full credit, after hint = half
 const grade=a=>a==null?['none','Not started']:a>=.85?['strong','Strong']:a>=.65?['mid','Getting there']:['weak','Needs work'];
-function unitStrength(){const st=S.stats||{};return UNITS.map(u=>{const p={first:0,hint:0,miss:0};
+function unitStrength(){const st=S.stats||{};return OPEN.map(u=>{const p={first:0,hint:0,miss:0};
   u.lessons.forEach(l=>{const s=st[l.id];if(s){p.first+=s.first||0;p.hint+=s.hint||0;p.miss+=s.miss||0}});
   return {u,a:acc(p),done:u.lessons.filter(l=>S.done[l.id]).length,n:u.lessons.length}})}
-function nextLesson(){for(const u of UNITS)for(let i=0;i<u.lessons.length;i++){const l=u.lessons[i];if(!S.done[l.id]&&(i===0||S.done[u.lessons[i-1].id]))return l}return null}
+function nextLesson(){for(const u of OPEN)for(let i=0;i<u.lessons.length;i++){const l=u.lessons[i];if(!S.done[l.id]&&(i===0||S.done[u.lessons[i-1].id]))return l}return null}
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d} // Monday
 const isoDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function weekXp(){const ws=weekStart().getTime();let t=0;for(const k in (S.daily||{}))if(dayNum(k)>=ws)t+=S.daily[k];return t}
@@ -1159,8 +1184,16 @@ function home(){
     ${weak?`<button class="gcard" id="weak"><span class="gcap" style="color:var(--muted);opacity:1">Weakest topic</span><span class="t">${weak.u.name}</span><span class="gcap" style="color:var(--coral);opacity:1">${Math.round(weak.a*100)}% accuracy</span></button>`
       :`<div class="gcard"><span class="gcap" style="color:var(--muted);opacity:1">Lessons</span><span class="gnum">${doneN}/${total}</span><span class="gcap" style="color:var(--muted);opacity:1">Level ${level()}</span></div>`}</div>`;
   h+=joinCard();
-  UNITS.forEach((u,ui)=>{
-    h+=`<section class="unit"><div class="unithead"><span class="eyebrow">Unit ${ui+1} · ${u.score}</span><h2>${u.name}</h2></div><div class="path">`;
+  let un=0;
+  UNITS.forEach(u=>{
+    if(u.soon){un++;
+      h+=`<section class="unit soonunit"><div class="unithead"><span class="eyebrow">${ICON.lock} Unit ${un} · Coming soon</span><h2>${u.name}</h2><p class="soonnote">${u.score}. Tap <b>Want it</b> on what you'd use: the most-requested get built first.</p></div><div class="path">`;
+      u.lessons.forEach(l=>{const asked=!!(S.req||{})[l.id];
+        if(l.grp)h+=`<div class="grp">${l.grp}</div>`;
+        h+=`<div class="node soon"><span class="disc">${ICON.lock}</span><span class="nlabel"><b>${l.name}</b><small>${l.sub}</small></span><button class="want${asked?' on':''}" data-r="${l.id}" ${asked?'disabled':''}>${asked?'Requested':'Want it'}</button></div>`});
+      h+=`</div></section>`;return}
+    un++;
+    h+=`<section class="unit"><div class="unithead"><span class="eyebrow">Unit ${un} · ${u.score}</span><h2>${u.name}</h2></div><div class="path">`;
     u.lessons.forEach((l,i)=>{
       const done=!!S.done[l.id],open=i===0||S.done[u.lessons[i-1].id],isNext=nx&&l.id===nx.id;
       const cls=(done?'done':open?'':'locked')+(isNext?' next':'');
@@ -1169,11 +1202,22 @@ function home(){
     });
     h+=`</div></section>`;
   });
+  h+=`<div class="gcard ask"><b>Want something else?</b><small>Tell us the topic you'd like a chapter on.</small><textarea id="idea" maxlength="400" rows="2" placeholder="e.g. Pricing a new pack size"></textarea><div class="askrow"><span id="ideamsg" aria-live="polite"></span><button class="cta" id="ideago">Send</button></div></div>`;
   h+=`<footer class="credit"><p>Built by Jake Sloan to stay sharp on CPG finance, and shared for anyone who wants the reps.</p><p>For entertainment purposes only. Not legal or financial advice. Examples are simplified.</p><button class="ghost" id="reset">Reset progress</button></footer>`;
   mount(h);
   const gn=app.querySelector('.gname');if(gn)gn.textContent=ME.name+'.';
   app.querySelectorAll('.node').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked'))return;startLesson(allLessons.find(x=>x.id===b.dataset.l))});
-  const un=document.getElementById('upnext');if(un)un.onclick=()=>startLesson(nx);
+  const upn=document.getElementById('upnext');if(upn)upn.onclick=()=>startLesson(nx);
+  app.querySelectorAll('.want').forEach(b=>b.onclick=async()=>{
+    const l=UNITS.flatMap(u=>u.lessons).find(x=>x.id===b.dataset.r);b.disabled=true;b.textContent='Sending…';
+    if(await sendRequest(l.code+' '+l.name,'')){S.req={...(S.req||{}),[l.id]:1};save();b.textContent='Requested';b.classList.add('on')}
+    else{b.disabled=false;b.textContent='Try again'}});
+  const ig=document.getElementById('ideago');if(ig)ig.onclick=async()=>{
+    const t=document.getElementById('idea'),m=document.getElementById('ideamsg'),v=t.value.trim();
+    if(v.length<3){m.textContent='Add a few words first.';return}
+    ig.disabled=true;m.textContent='Sending…';
+    if(await sendRequest('Idea',v)){t.value='';m.textContent='Thanks. Got it.'}else m.textContent='Could not send. Try again.';
+    ig.disabled=false};
   document.getElementById('speed').onclick=startSpeed;
   const wk=document.getElementById('weak');if(wk)wk.onclick=()=>show('progress');
   wireJoin();
