@@ -1049,6 +1049,14 @@ async function setName(raw){
   if(error)throw new Error(error.code==='23505'?'That name is taken. Try another.':'Could not save your name. Try again.');
   ME.name=name;pushCloud();
 }
+/* Anonymous usage counts (table app_events, insert-only). A random id per browser, no personal data. */
+function anonId(){try{let a=localStorage.getItem('wd-anon');if(!a){a=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem('wd-anon',a)}return a}catch(e){return null}}
+const REF=(()=>{try{const r=new URLSearchParams(location.search).get('ref');if(r)localStorage.setItem('wd-ref',r.slice(0,40));return localStorage.getItem('wd-ref')||''}catch(e){return ''}})();
+function track(event,lesson){
+  if(!sb||/^(localhost|127\.)/.test(location.hostname))return;
+  try{sb.from('app_events').insert({event,lesson:lesson||null,anon_id:anonId(),user_id:ME&&ME.id||null,ref:REF||null}).then(()=>{},()=>{})}catch(e){}
+}
+function trackVisit(){try{const k='wd-visit-'+isoDate(new Date());if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}track('visit')}
 async function sendRequest(chapter,note){
   if(!sb)return false;
   try{const {error}=await sb.from('chapter_requests').insert({chapter:String(chapter).slice(0,120),note:String(note||'').slice(0,400),user_id:ME?ME.id:null});return !error}catch(e){return false}
@@ -1320,12 +1328,13 @@ async function ranksPage(){
 /* ---------- LESSON PLAYER ---------- */
 let P=null;
 function startLesson(lesson){
+  track('lesson_start',lesson.id);
   const prm=lesson.setup?lesson.setup():{};
   const items=lesson.items.map(x=>x.gen?x.gen(prm):x).map(shuffleMC);
   P={lesson,items,queue:items.map((it,i)=>({...it,k:i,retry:0})),total:items.length,cleared:0,hearts:3,missed:0,mode:'lesson',seen:[],log:[]};
   render();
 }
-function startSpeed(){
+function startSpeed(){track('speed_start');
   const shelves=[3,4,5,6,7,8,9,10,12,15,20],margins=[25,30,35,40];
   const items=[];for(let i=0;i<10;i++){let s,m;do{s=shelves[Math.floor(Math.random()*shelves.length)];m=margins[Math.floor(Math.random()*margins.length)]}while(s*10===100-m);const a=Math.round(s*(100-m))/100;
     items.push({...N(`Shelf $${s.toFixed(2)}. Retailer wants ${m}%. Retailer pays?`,a,`Keep ${100-m}%: $${s.toFixed(2)} × ${(100-m)/100} = $${a.toFixed(2)}.`),hint:`Each ten is $${(s/10).toFixed(2)}. The retailer takes ${m/10} tens off the top.`,k:i,retry:99})}
@@ -1440,7 +1449,7 @@ function finish(pass){
     tiles=[[P.correct+'/10','Correct'],[t+'s','Time'],['+'+xp,'XP']];
   }else if(pass){
     const perfect=P.hearts===3;xp=10+(perfect?5:0);
-    const prev=S.done[P.lesson.id]||0;S.done[P.lesson.id]=Math.max(prev,P.hearts);
+    const prev=S.done[P.lesson.id]||0;S.done[P.lesson.id]=Math.max(prev,P.hearts);track('lesson_done',P.lesson.id);
     title=perfect?'Perfect lesson.':'Lesson complete.';
     sub=perfect?'No hearts lost. You could teach this one.':`${P.missed} miss${P.missed===1?'':'es'}. Replay later for a perfect run and bonus XP.`;
     tiles=[[P.hearts+'/3','Hearts'],[P.missed,'Misses'],['+'+xp,'XP']];
@@ -1460,7 +1469,7 @@ function finish(pass){
   window.scrollTo(0,0);
 }
 show('learn');
-initAccount();
+initAccount().finally?.(()=>trackVisit());
 </script>
 </body>
 </html>

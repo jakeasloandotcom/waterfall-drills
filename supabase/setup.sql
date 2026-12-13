@@ -72,3 +72,23 @@ grant usage on sequence public.chapter_requests_id_seq to anon, authenticated;
 drop policy if exists "Anyone can request a chapter" on public.chapter_requests;
 create policy "Anyone can request a chapter" on public.chapter_requests
   for insert to anon, authenticated with check (user_id is null or user_id = (select auth.uid()));
+
+-- Anonymous usage counts (visits, lesson starts and finishes). Insert-only from the app.
+-- anon_id is a random id stored in the player's browser; no names or emails.
+--   Weekly active players:  select date_trunc('week', created_at) wk, count(distinct anon_id) from public.app_events group by 1 order by 1 desc;
+create table if not exists public.app_events (
+  id bigserial primary key,
+  event text not null check (event in ('visit','lesson_start','lesson_done','speed_start')),
+  lesson text check (char_length(lesson) <= 20),
+  anon_id text check (char_length(anon_id) <= 64),
+  user_id uuid references auth.users on delete set null,
+  ref text check (char_length(ref) <= 40),
+  created_at timestamptz not null default now()
+);
+create index if not exists app_events_created_idx on public.app_events (created_at);
+alter table public.app_events enable row level security;
+grant insert on public.app_events to anon, authenticated;
+grant usage on sequence public.app_events_id_seq to anon, authenticated;
+drop policy if exists "App can log events" on public.app_events;
+create policy "App can log events" on public.app_events
+  for insert to anon, authenticated with check (user_id is null or user_id = (select auth.uid()));
