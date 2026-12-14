@@ -180,6 +180,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .badge svg{width:48px;height:48px}
 .credit{margin-top:40px;display:grid;gap:6px;justify-items:center;text-align:center;font-size:13px;color:var(--muted)}
 .credit p{margin:0;max-width:52ch}
+.credit a,.fine a{color:var(--muted)}
+.fine{font-size:12px;color:var(--muted);margin:2px 0 0;text-align:center}
 .legal{align-self:stretch;width:100%;margin:28px auto 0;max-width:52ch;text-align:center;font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -1110,6 +1112,7 @@ function openAccount(mode){
     <label>Email<input name="email" type="email" autocomplete="email" required></label>
     <label>Password${signup?' <small style="font-weight:400;color:var(--muted)">(8+ characters)</small>':''}<input name="pw" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="8" required></label>
     <div class="msg" hidden></div>
+    ${signup?'<p class="fine">By creating an account you agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.</p>':''}
     <button class="cta">${signup?'Create account':'Sign in'}</button>
     <button type="button" class="switch">${signup?'Already have an account? Sign in':'New here? Create an account'}</button>
     ${S.xp?`<p>Your ${S.xp} XP from this browser will be added to your account.</p>`:''}</form>`;
@@ -1211,7 +1214,7 @@ function home(){
     h+=`</div></section>`;
   });
   h+=`<div class="gcard ask"><b>Want something else?</b><small>Tell us the topic you'd like a chapter on.</small><textarea id="idea" maxlength="400" rows="2" placeholder="e.g. Pricing a new pack size"></textarea><div class="askrow"><span id="ideamsg" aria-live="polite"></span><button class="cta" id="ideago">Send</button></div></div>`;
-  h+=`<footer class="credit"><p>Built by Jake Sloan to stay sharp on CPG finance, and shared for anyone who wants the reps.</p><p>For entertainment purposes only. Not legal or financial advice. Examples are simplified.</p><button class="ghost" id="reset">Reset progress</button></footer>`;
+  h+=`<footer class="credit"><p>Built by Jake Sloan to stay sharp on CPG finance, and shared for anyone who wants the reps.</p><p>For entertainment purposes only. Not legal or financial advice. Examples are simplified.</p><p><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p><button class="ghost" id="reset">Reset progress</button></footer>`;
   mount(h);
   const gn=app.querySelector('.gname');if(gn)gn.textContent=ME.name+'.';
   app.querySelectorAll('.node').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked'))return;startLesson(allLessons.find(x=>x.id===b.dataset.l))});
